@@ -2,14 +2,18 @@
   "name": "engineering-kit",
   "description": "Internal engineering skills.",
   "owner": {
-    "name": "Kit owner"
+    "name": "Easyio Technologies"
   },
   "plugins": [
     {
       "name": "project-kit",
+      "displayName": "Easyio Technologies",
       "source": "./dist/engineering-kit/plugins/project-kit",
-      "description": "Bootstrap and run documented, guarded, tested projects.",
-      "version": "0.6"
+      "description": "Takes a new software project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task as decompose, research and build, with specialist agents and hooks that enforce the order.",
+      "version": "0.7",
+      "author": {
+        "name": "Easyio Technologies"
+      }
     }
   ]
 }

@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGIN = 'project-kit';
 const MARKETPLACE = 'engineering-kit';
+const PUBLISHER = 'Easyio Technologies';
+const DESCRIPTION = 'Takes a new software project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task as decompose, research and build, with specialist agents and hooks that enforce the order.';
 const MAX_LINES = 500; // Claude Code's recommended SKILL.md limit.
 const MAX_TOKENS = 5000; // Compaction keeps only this much of an invoked skill.
 
@@ -48,8 +50,8 @@ function build(out) {
     writeFileSync(join(root, '.claude-plugin', 'marketplace.json'), JSON.stringify({
       name: MARKETPLACE,
       description: 'Internal engineering skills.',
-      owner: { name: 'Kit owner' },
-      plugins: [{ name: PLUGIN, source, description: 'Bootstrap and run documented, guarded, tested projects.', version: v }],
+      owner: { name: PUBLISHER },
+      plugins: [{ name: PLUGIN, displayName: PUBLISHER, source, description: DESCRIPTION, version: v, author: { name: PUBLISHER } }],
     }, null, 2) + '\n');
   };
   writeMarketplace(out, `./plugins/${PLUGIN}`);
@@ -60,9 +62,13 @@ function build(out) {
   mkdirSync(join(plugin, '.claude-plugin'), { recursive: true });
   writeFileSync(join(plugin, '.claude-plugin', 'plugin.json'), JSON.stringify({
     name: PLUGIN,
+    displayName: PUBLISHER,
     version: v,
-    description: 'Bootstrap a new project through gated interview, architecture, documents, checks and git workflow, then run every later task under the same rules.',
+    description: DESCRIPTION,
+    author: { name: PUBLISHER },
+    icon: './logo.png',
   }, null, 2) + '\n');
+  cpSync(join(KIT, 'packaging', 'logo.png'), join(plugin, 'logo.png'));
 
   writeFileSync(join(plugin, 'README.md'), `# project-kit\n\nGenerated from the project bootstrap kit, version ${v}. Do not edit this folder; change the kit and rebuild.\n\n- \`/project-kit:bootstrap [idea]\`: start or resume a project through the six approval gates.\n- \`/project-kit:task <ID>\`: work on one plan task under the operating protocol.\n- \`/project-kit:hub-refresh\`: bring the Project Hub up to date.\n`);
 

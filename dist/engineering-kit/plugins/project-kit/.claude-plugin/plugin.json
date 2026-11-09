@@ -1,5 +1,10 @@
 {
   "name": "project-kit",
-  "version": "0.6",
-  "description": "Bootstrap a new project through gated interview, architecture, documents, checks and git workflow, then run every later task under the same rules."
+  "displayName": "Easyio Technologies",
+  "version": "0.7",
+  "description": "Takes a new software project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task as decompose, research and build, with specialist agents and hooks that enforce the order.",
+  "author": {
+    "name": "Easyio Technologies"
+  },
+  "icon": "./logo.png"
 }
