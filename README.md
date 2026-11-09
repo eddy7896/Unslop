@@ -2,7 +2,7 @@
 
 A multi-document prompt that turns an idea into a documented, guarded, tested and branch-disciplined repository with a live Project Hub, the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
-Version 0.8, updated 2026-11-09; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+Version 0.9, updated 2026-11-09; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 ## Quick start
 The kit is packaged as a Claude Code plugin called `project-kit`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
@@ -233,6 +233,7 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 3. Update the version line and add a changelog line.
 
 ### Changelog
+- 0.9 (2026-11-09): plugin description shortened to the 500-character upload limit; the build now checks it.
 - 0.8 (2026-11-09): detailed plugin description and plugin README.
 - 0.7 (2026-11-09): plugin shown as Easyio Technologies, with publisher, description and logo; root marketplace for GitHub installs.
 - 0.6 (2026-11-09): Build tier split into five sub-tiers (evals, code, verify, review, record); hooks enforce each hand-off.

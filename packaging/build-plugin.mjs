@@ -11,7 +11,8 @@ const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGIN = 'project-kit';
 const MARKETPLACE = 'engineering-kit';
 const PUBLISHER = 'Easyio Technologies';
-const DESCRIPTION = 'Takes a new software project from idea to a documented, guarded and tested repository, then keeps every later task under the same rules. An interview, architecture proposal, documents, Project Hub, automated checks and git workflow each pass through an owner approval, six gates in all, and nothing is built before its gate. Each task then runs in order: decompose, research, evals, code, verify, review and record. It can run solo or with eight specialist agents, and you choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.';
+const DESCRIPTION = 'Takes a new project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task in order: decompose, research, evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.';
+const MAX_DESCRIPTION = 500; // Limit on plugin uploads.
 const MAX_LINES = 500; // Claude Code's recommended SKILL.md limit.
 const MAX_TOKENS = 5000; // Compaction keeps only this much of an invoked skill.
 
@@ -140,6 +141,7 @@ export function verify(out) {
   if (entry.name !== manifest.name) problems.push('marketplace entry name differs from plugin.json name');
   if (entry.version !== manifest.version) problems.push('marketplace entry version differs from plugin.json version');
   if (!market.owner?.name) problems.push('marketplace owner.name is missing');
+  if ((manifest.description || '').length > MAX_DESCRIPTION) problems.push(`plugin description is over ${MAX_DESCRIPTION} characters`);
 
   json(join(plugin, 'hooks', 'hooks.json'));
   if (!existsSync(join(plugin, 'hooks', 'gate-guard.mjs'))) problems.push('hooks/gate-guard.mjs is missing');

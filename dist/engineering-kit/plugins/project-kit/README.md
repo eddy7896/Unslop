@@ -1,8 +1,8 @@
 # project-kit
 
-Generated from the project bootstrap kit, version 0.8. Do not edit this folder; change the kit and rebuild.
+Generated from the project bootstrap kit, version 0.9. Do not edit this folder; change the kit and rebuild.
 
-Takes a new software project from idea to a documented, guarded and tested repository, then keeps every later task under the same rules. An interview, architecture proposal, documents, Project Hub, automated checks and git workflow each pass through an owner approval, six gates in all, and nothing is built before its gate. Each task then runs in order: decompose, research, evals, code, verify, review and record. It can run solo or with eight specialist agents, and you choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.
+Takes a new project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task in order: decompose, research, evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.
 
 ## Commands
 

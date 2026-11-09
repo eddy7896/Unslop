@@ -67,7 +67,7 @@ The bootstrap spans several sessions, and an agent can lose its context in any o
 
 ```json
 {
-  "kitVersion": "0.8",
+  "kitVersion": "0.9",
   "phase": "1",
   "gate": "2",
   "gateStatus": "working | waiting-for-owner",
