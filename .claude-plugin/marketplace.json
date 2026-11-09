@@ -1,0 +1,15 @@
+{
+  "name": "engineering-kit",
+  "description": "Internal engineering skills.",
+  "owner": {
+    "name": "Kit owner"
+  },
+  "plugins": [
+    {
+      "name": "project-kit",
+      "source": "./dist/engineering-kit/plugins/project-kit",
+      "description": "Bootstrap and run documented, guarded, tested projects.",
+      "version": "0.6"
+    }
+  ]
+}

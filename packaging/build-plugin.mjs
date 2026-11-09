@@ -43,13 +43,19 @@ function build(out) {
   const plugin = join(out, 'plugins', PLUGIN);
   const v = version();
 
-  mkdirSync(join(out, '.claude-plugin'), { recursive: true });
-  writeFileSync(join(out, '.claude-plugin', 'marketplace.json'), JSON.stringify({
-    name: MARKETPLACE,
-    description: 'Internal engineering skills.',
-    owner: { name: 'Kit owner' },
-    plugins: [{ name: PLUGIN, source: `./plugins/${PLUGIN}`, description: 'Bootstrap and run documented, guarded, tested projects.', version: v }],
-  }, null, 2) + '\n');
+  const writeMarketplace = (root, source) => {
+    mkdirSync(join(root, '.claude-plugin'), { recursive: true });
+    writeFileSync(join(root, '.claude-plugin', 'marketplace.json'), JSON.stringify({
+      name: MARKETPLACE,
+      description: 'Internal engineering skills.',
+      owner: { name: 'Kit owner' },
+      plugins: [{ name: PLUGIN, source, description: 'Bootstrap and run documented, guarded, tested projects.', version: v }],
+    }, null, 2) + '\n');
+  };
+  writeMarketplace(out, `./plugins/${PLUGIN}`);
+  // Git installs read the marketplace at the repository root, so it points into the built folder.
+  const fromKit = relative(KIT, plugin).split('\\').join('/');
+  if (!fromKit.startsWith('..')) writeMarketplace(KIT, `./${fromKit}`);
 
   mkdirSync(join(plugin, '.claude-plugin'), { recursive: true });
   writeFileSync(join(plugin, '.claude-plugin', 'plugin.json'), JSON.stringify({

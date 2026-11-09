@@ -5,10 +5,10 @@ A multi-document prompt that turns an idea into a documented, guarded, tested an
 Version 0.6, updated 2026-11-09; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 ## Quick start
-The kit is packaged as a Claude Code plugin called `project-kit`. It needs `node` on the machine. Clone this repository, then in Claude Code, from the repository folder:
+The kit is packaged as a Claude Code plugin called `project-kit`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
 
 ```
-/plugin marketplace add ./dist/engineering-kit
+/plugin marketplace add eddy7896/gated-build-kit
 /plugin install project-kit@engineering-kit
 ```
 
