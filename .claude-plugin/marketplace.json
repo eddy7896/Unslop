@@ -9,8 +9,8 @@
       "name": "project-kit",
       "displayName": "Easyio Technologies",
       "source": "./dist/engineering-kit/plugins/project-kit",
-      "description": "Takes a new software project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task as decompose, research and build, with specialist agents and hooks that enforce the order.",
-      "version": "0.7",
+      "description": "Takes a new software project from idea to a documented, guarded and tested repository, then keeps every later task under the same rules. An interview, architecture proposal, documents, Project Hub, automated checks and git workflow each pass through an owner approval, six gates in all, and nothing is built before its gate. Each task then runs in order: decompose, research, evals, code, verify, review and record. It can run solo or with eight specialist agents, and you choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.",
+      "version": "0.8",
       "author": {
         "name": "Easyio Technologies"
       }
