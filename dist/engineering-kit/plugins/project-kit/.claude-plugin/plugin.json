@@ -1,0 +1,5 @@
+{
+  "name": "project-kit",
+  "version": "0.6",
+  "description": "Bootstrap a new project through gated interview, architecture, documents, checks and git workflow, then run every later task under the same rules."
+}

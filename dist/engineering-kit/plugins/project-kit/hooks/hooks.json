@@ -1,0 +1,17 @@
+{
+  "description": "Enforces the bootstrap gates. Inactive unless documentation/bootstrap_state.json exists and the bootstrap is unfinished.",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/gate-guard.mjs\" prompt" }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/gate-guard.mjs\" stop" }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/gate-guard.mjs\" pre" }]
+      }
+    ]
+  }
+}
