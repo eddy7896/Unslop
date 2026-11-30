@@ -40,6 +40,7 @@ Copy section 1 and section 3 into `AGENTS.md`. This file is what keeps session 5
 5. The summary states what was **run** and what was **not verified**, with numbers.
 6. A pull request exists through the branch model, with the template filled in.
 7. The Project Hub is refreshed (plan data, screens, flows, git facts as relevant) and the summary says what changed on it.
+8. The change follows `documentation/code_rules.md` (`14`): the unslop scan reports no new findings, and any rule the change could not follow is named in the summary with the reason. Never add an `unslop-allow` comment to get a pass.
 
 ## 4. Task loop
 Every task runs in three tiers: steps 1 and 2 are **Decompose**, step 3 is **Research**, steps 4 to 10 are **Build**, which has five sub-tiers in order: Evals (steps 4 and 5), Code (step 6), Verify (step 7), Review, and Record (steps 8 to 10). In solo work, Review means reading your own diff against the task, the ADRs and the guardrails before step 8. Save the first two as `documentation/task_runs/<task-id>/decomposition.md` and `research.md` (`13`, section 3). No code or tests before both exist.

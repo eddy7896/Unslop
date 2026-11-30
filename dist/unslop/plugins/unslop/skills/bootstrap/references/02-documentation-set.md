@@ -16,6 +16,7 @@ documentation/
   SSOT.md                                  # single source of truth for product rules (the "what")
   guardrails.md                            # security, privacy, data, money, communication rules
   hallucination_checks.md                  # ground truths, traps, enforcement
+  code_rules.md                            # the unslop rules this project adopts and how each is enforced (see 14)
   eval_plan.md                             # layers, eval catalogue, cadence
   agent_contexts.md                        # personas per area, with strict rules
   glossary.md                              # one definition per term
@@ -32,6 +33,9 @@ documentation/
 Add a `design-system/` folder only if the project has a user interface with brand rules; then include tokens and component rules and say which files are design-owned and never edited by the agent.
 
 ## Per-file specification
+
+### `code_rules.md`
+Every rule from `14`, grouped by area (BE, API, CODE, UI, SEC, CI), each with: status (**adopted**, **adapted** with the project's tool, or **not applicable** with a reason), how it is enforced here (the actual linter setting, test, CI step, scan, or "review"), and the ADR that decides or waives it. `AGENTS.md` links it. It changes only with a reason; a project-wide waiver needs an ADR.
 
 ### `AGENTS.md` (write last, keep short)
 This is the one entry file, for every agent. `CLAUDE.md` contains only `@AGENTS.md`; never put content in it, because two entry files drift.

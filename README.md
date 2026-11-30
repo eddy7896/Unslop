@@ -2,7 +2,7 @@
 
 A multi-document prompt that turns an idea into a documented, guarded, tested and branch-disciplined repository with a live Project Hub, the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
-Version 0.12, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+Version 0.13, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 ## Quick start
 The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
@@ -24,6 +24,8 @@ The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on 
 | `/unslop:feature <description>` | add a feature to the plan as sized tasks, before any code |
 | `/unslop:hallucination <what was wrong>` | turn a hallucination into a golden-set item and, if possible, a drift rule |
 | `/unslop:retro [gate]` | write the gate retrospective and draft kit improvements |
+| `/unslop:rules [area or rule ID]` | adopt, tailor or show the project's unslop rules for AI-written code |
+| `/unslop:audit [path or area]` | check code against the unslop rules and report violations; changes nothing |
 
 Every task runs in order: **1 Decompose, 2 Research, 3 Build**. Build has five sub-tiers: Evals, Code, Verify, Review, Record. The first time, the agent asks whether to work solo or as a team, how much control you keep, and how much it writes in chat. See [13-multi-agent-mode.md](13-multi-agent-mode.md).
 
@@ -68,7 +70,8 @@ project-bootstrap-prompt/
   11-hub-screens-and-architecture.md         capturing screens, honest diagrams, reading git facts
   12-company-defaults.md                     company-wide standards; fill in once
   13-multi-agent-mode.md                     agent roles, working preferences, chat detail
-  scripts/                                   drift, branch-policy, grader and plan-seed scripts, with tests
+  14-unslop-rules.md                         60 engineering rules for AI-written code, and how each is enforced
+  scripts/                                   drift, branch-policy, grader, plan-seed and unslop-scan scripts, with tests
   packaging/build-plugin.mjs                 builds the Claude Code plugin from these files
   packaging/hooks/                           the guard that enforces gates and agent roles
   packaging/agents/                          the eight specialist agents
@@ -190,7 +193,7 @@ If a bootstrap session is lost, start a new one the same way: the agent resumes 
 ---
 
 ## 4b. Using it as a Claude Code plugin
-The `unslop` plugin has ten commands. The main three are `/unslop:bootstrap [idea]` (replaces pasting `00`), `/unslop:task <ID>` and `/unslop:hub-refresh`. The others cover status, settings, checks, decisions, new features, hallucinations and retrospectives (see Quick start).
+The `unslop` plugin has twelve commands. The main three are `/unslop:bootstrap [idea]` (replaces pasting `00`), `/unslop:task <ID>` and `/unslop:hub-refresh`. The others cover status, settings, checks, decisions, new features, hallucinations, retrospectives, and the unslop code rules and audits (see Quick start).
 
 After any change to the kit, rebuild and commit `dist/`:
 ```bash
@@ -240,6 +243,7 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 3. Update the version line and add a changelog line.
 
 ### Changelog
+- 0.13 (2026-11-30): unslop rules (`14`): 60 engineering rules for AI-written code, a zero-dependency scan, and the `rules` and `audit` commands; wired into Gate 2 to 4, the definition of done, and the Builder, Fixer and Reviewer.
 - 0.12 (2026-11-30): Project Hub Timeline and Gantt tabs; plan tasks take optional start, due and done dates, and the plan takes milestones.
 - 0.11 (2026-11-30): plugin and marketplace renamed to `unslop`; commands are now `/unslop:<command>`.
 - 0.10 (2026-11-30): seven more commands: status, settings, check, decision, feature, hallucination, retro.

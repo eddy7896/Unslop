@@ -1,6 +1,6 @@
 # unslop
 
-Generated from the project bootstrap kit, version 0.12. Do not edit this folder; change the kit and rebuild.
+Generated from the project bootstrap kit, version 0.13. Do not edit this folder; change the kit and rebuild.
 
 Takes a new project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task in order: decompose, research, evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.
 
@@ -16,6 +16,8 @@ Takes a new project from idea to a documented, guarded and tested repository thr
 - `/unslop:feature <feature description>`: add a new feature to the plan as sized tasks, before any code.
 - `/unslop:hallucination <what the agent got wrong>`: turn a seen hallucination into a golden-set item and, if mechanical, a drift rule.
 - `/unslop:retro [gate or phase]`: write the gate retrospective and draft improvements for the kit owner.
+- `/unslop:rules [area or rule ID]`: adopt, tailor or show the project's unslop rules for AI-written code.
+- `/unslop:audit [path or area]`: check code against the unslop rules and report violations; changes nothing.
 
 ## The six gates
 

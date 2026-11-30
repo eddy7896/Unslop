@@ -106,11 +106,12 @@ A pipeline must be **fast enough to be used**: cache dependencies and emulator d
 | after any security incident or hallucination | add an eval/golden item/drift rule |
 
 ## 7. Build order for the checks (Gate 4)
-Start from the kit's `scripts/` folder, because CI cannot see the kit. Copy `drift-check.mjs` and `branch-policy.mjs` to `tools/checks/`, `grade-answers.mjs` to `evals/`, `seed-plan.mjs` to `tools/hub/`, and the matching tests from `scripts/test/` beside them (fix the import paths). The drift script implements checks 1 to 6; add the rest as the repo grows. `workflow-valid` is structural (it has no dependencies, so it is not a full YAML parser); add the host's linter in CI, for example `actionlint`.
+Start from the kit's `scripts/` folder, because CI cannot see the kit. Copy `drift-check.mjs`, `branch-policy.mjs` and `unslop-scan.mjs` to `tools/checks/`, `grade-answers.mjs` to `evals/`, `seed-plan.mjs` to `tools/hub/`, and the matching tests from `scripts/test/` beside them (fix the import paths). The drift script implements checks 1 to 6; add the rest as the repo grows. `workflow-valid` is structural (it has no dependencies, so it is not a full YAML parser); add the host's linter in CI, for example `actionlint`.
 
 1. `drift-config.json` and checks 1 to 6, with a test that each fails on a bad fixture.
 2. The grader and the golden set; run the grader on ideal answers (must be 100%).
 3. One test per non-negotiable rule, **failing first** (prove the check can fail), then passing.
+3b. The unslop rules (`14`): the compiler and linter settings for each adopted rule, the unslop scan with its config, and a table in the Gate 4 report of which check enforces each rule. Rules with no mechanical check are listed as review-only.
 4. The CI workflows running exactly the commands a developer runs locally.
 5. Run everything; record the output in the Gate 4 report.
 

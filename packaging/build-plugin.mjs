@@ -171,6 +171,57 @@ The gate or phase is the argument below; without one, use the latest passed gate
 4. Report the three lines and the draft notes.
 `,
   },
+  {
+    name: 'rules',
+    hint: '[area or rule ID]',
+    summary: 'adopt, tailor or show the project\'s unslop rules for AI-written code',
+    description: 'Adopt, tailor or show the project\'s unslop rules (engineering rules for AI-written code) in documentation/code_rules.md.',
+    references: ['14', '03'],
+    scripts: true,
+    body: () => `# Unslop rules for this project
+
+The rule catalogue is ${ref('14')}. The project's copy is \`documentation/code_rules.md\`.
+
+**If the project's copy does not exist yet:**
+1. Read the project brief, the architecture and the accepted ADRs, so you know whether the project has a UI, a database, a public API, payments, uploads and so on.
+2. Write \`documentation/code_rules.md\` with one table per area from ${ref('14')} (BE, API, CODE, UI, SEC, CI). Columns: ID, rule in one line, status, enforced by (the actual tool or command in this project, or "review"), and reason or ADR.
+3. Status is **adopted**, **adapted** (name the project's tool, for example "Pydantic" for API-2) or **not applicable** (say why, for example "no user interface"). Never drop a rule silently.
+4. A rule that needs an architecture choice (BE-1 layering, API-1 contract source, BE-10 queues, CI-5 migrations, SEC-1 auth middleware) points to the ADR that decides it. If there is none, propose one with status **Proposed** (${ref('03')}) and ask the owner.
+5. Add a "Rules" line to \`AGENTS.md\` that links \`code_rules.md\` and says to follow it in every change.
+6. During the bootstrap, do this in Phase 2 or later; the gate guard blocks it earlier.
+
+**If it exists:**
+- With an area (BE, API, CODE, UI, SEC, CI) or a rule ID as the argument: show those rules with their status and how each is enforced.
+- With no argument: show counts by status, then list the adopted rules enforced only by review, because those are the ones most likely to slip.
+- To change a rule's status, edit that row and give the reason. Waiving a rule for the whole project needs an ADR (${ref('14', '8')}).
+
+**The scan:** if \`tools/checks/unslop-scan.mjs\` is missing and the project is at Gate 4 or later, copy \`scripts/unslop-scan.mjs\` and \`scripts/test/unslop-scan.test.mjs\` from this skill's folder into \`tools/checks/\`, fix the test's import path, and add the scan to the check commands in \`AGENTS.md\` and CI (${ref('14', '9')}).
+
+End by listing what you changed and any owner decisions waiting.
+`,
+  },
+  {
+    name: 'audit',
+    hint: '[path or area]',
+    summary: 'check code against the unslop rules and report violations; changes nothing',
+    description: 'Audit code against the unslop rules (engineering rules for AI-written code) and report violations with file, line and rule ID. Read-only.',
+    references: ['14', '07'],
+    scripts: true,
+    body: () => `# Unslop audit
+
+Change nothing. This command reads, runs the scan and reports.
+
+1. **Scope.** The argument is a path or an area (BE, API, CODE, UI, SEC, CI). With no argument, audit the changes on the current branch against its base branch; if there are none, audit the application source.
+2. **Rules.** Read \`documentation/code_rules.md\`. If it does not exist, use every rule in ${ref('14')} and say that the project has not adopted its rules yet (\`/unslop:rules\`). Skip rules marked not applicable.
+3. **Scan.** Run the project's \`tools/checks/unslop-scan.mjs\` if it exists, otherwise \`scripts/unslop-scan.mjs\` from this skill's folder, with \`--root\` set to the project and \`--config tools/checks/unslop-config.json\` if that file exists. Keep only findings inside the scope. Open each finding and mark it **confirmed** or **false positive**, with the reason.
+4. **Review.** Read the code in scope against the adopted rules the scan cannot see (layering, idempotency, transactions, N+1 queries, validation, DTOs, error envelopes, failure tests and so on), as ${ref('14', '10')} describes. Report only what you can point to in a file. Do not guess about code you did not open.
+5. **Report**, most severe first, as a table: file and line, rule ID, what is wrong, **blocking** or **minor**. Then:
+   - counts per area;
+   - scan findings that were false positives, so the pattern can be improved in the kit;
+   - **Not judged:** rules that cannot be checked from the code here (host settings, preview environments, deploy rollback) and anything you did not open.
+6. Offer the fixes as plan tasks (\`/unslop:feature\`) or as part of the current task. Never fix them in this command, and never add an \`unslop-allow\` comment (${ref('14', '8')}). Facts follow ${ref('07', '1')}: verify before asserting.
+`,
+  },
 ];
 
 function build(out) {
@@ -218,7 +269,7 @@ function build(out) {
       'disable-model-invocation': true,
     },
     body: master,
-    references: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
+    references: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'],
   });
   cpSync(join(KIT, 'hub-template'), join(bootstrap, 'assets', 'hub-template'), { recursive: true });
   cpSync(join(KIT, 'scripts'), join(bootstrap, 'scripts'), { recursive: true });
@@ -232,7 +283,7 @@ function build(out) {
       'disable-model-invocation': true,
     },
     body: `The task to work on is the argument below. If there is none, read the plan and ask which task to take. Read the working preferences first, as section 4 below says. Solo or team, every task runs in three tiers: decompose, research, build (evals, code, verify, review, record). If the preferences call for a team, every stage in [13](references/${byNumber('13')}) is required: read it before step 1, and never do an agent's stage yourself. For definition-of-done item 7, follow the \`hub-refresh\` skill. Phase, gate and plan-change rules are in [08](references/${byNumber('08')}).\n\n${read('07-agent-operating-protocol.md')}`,
-    references: ['08', '12', '13'],
+    references: ['08', '12', '13', '14'],
   });
 
   writeSkill(plugin, 'hub-refresh', {
@@ -255,7 +306,7 @@ function build(out) {
   });
 
   for (const s of EXTRA) {
-    writeSkill(plugin, s.name, {
+    const dir = writeSkill(plugin, s.name, {
       meta: {
         name: s.name,
         'allowed-tools': 'Read',
@@ -266,6 +317,11 @@ function build(out) {
       body: s.body(),
       references: s.references,
     });
+    if (s.scripts) {
+      mkdirSync(join(dir, 'scripts', 'test'), { recursive: true });
+      cpSync(join(KIT, 'scripts', 'unslop-scan.mjs'), join(dir, 'scripts', 'unslop-scan.mjs'));
+      cpSync(join(KIT, 'scripts', 'test', 'unslop-scan.test.mjs'), join(dir, 'scripts', 'test', 'unslop-scan.test.mjs'));
+    }
   }
 }
 
