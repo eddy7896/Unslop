@@ -1,6 +1,6 @@
 # project-kit
 
-Generated from the project bootstrap kit, version 0.9. Do not edit this folder; change the kit and rebuild.
+Generated from the project bootstrap kit, version 0.10. Do not edit this folder; change the kit and rebuild.
 
 Takes a new project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task in order: decompose, research, evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.
 
@@ -9,6 +9,13 @@ Takes a new project from idea to a documented, guarded and tested repository thr
 - `/project-kit:bootstrap [idea]`: start or resume a project through the six approval gates.
 - `/project-kit:task <ID>`: work on one plan task under the operating protocol.
 - `/project-kit:hub-refresh`: bring the Project Hub up to date.
+- `/project-kit:status`: say where the project stands, what is next and what is blocked; changes nothing.
+- `/project-kit:settings [setting value]`: show or change solo/team mode, control level, chat detail and parallel Builders.
+- `/project-kit:check [strict]`: run the project checks and report exact numbers; changes nothing.
+- `/project-kit:decision <what was decided>`: record a decision as an ADR, superseding the old one if it changed.
+- `/project-kit:feature <feature description>`: add a new feature to the plan as sized tasks, before any code.
+- `/project-kit:hallucination <what the agent got wrong>`: turn a seen hallucination into a golden-set item and, if mechanical, a drift rule.
+- `/project-kit:retro [gate or phase]`: write the gate retrospective and draft improvements for the kit owner.
 
 ## The six gates
 

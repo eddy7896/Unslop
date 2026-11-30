@@ -2,7 +2,7 @@
 
 A multi-document prompt that turns an idea into a documented, guarded, tested and branch-disciplined repository with a live Project Hub, the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
-Version 0.9, updated 2026-11-09; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+Version 0.10, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 ## Quick start
 The kit is packaged as a Claude Code plugin called `project-kit`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
@@ -17,6 +17,13 @@ The kit is packaged as a Claude Code plugin called `project-kit`. It needs `node
 | `/project-kit:bootstrap [idea]` | start or resume a project through the six approval gates |
 | `/project-kit:task <ID>` | work on one plan task |
 | `/project-kit:hub-refresh` | bring the Project Hub up to date |
+| `/project-kit:status` | say where the project stands, what is next and what is blocked |
+| `/project-kit:settings [setting value]` | show or change solo/team mode, control level, chat detail and parallel Builders |
+| `/project-kit:check [strict]` | run the project checks and report exact numbers |
+| `/project-kit:decision <what was decided>` | record a decision as an ADR, superseding the old one if it changed |
+| `/project-kit:feature <description>` | add a feature to the plan as sized tasks, before any code |
+| `/project-kit:hallucination <what was wrong>` | turn a hallucination into a golden-set item and, if possible, a drift rule |
+| `/project-kit:retro [gate]` | write the gate retrospective and draft kit improvements |
 
 Every task runs in order: **1 Decompose, 2 Research, 3 Build**. Build has five sub-tiers: Evals, Code, Verify, Review, Record. The first time, the agent asks whether to work solo or as a team, how much control you keep, and how much it writes in chat. See [13-multi-agent-mode.md](13-multi-agent-mode.md).
 
@@ -183,7 +190,7 @@ If a bootstrap session is lost, start a new one the same way: the agent resumes 
 ---
 
 ## 4b. Using it as a Claude Code plugin
-The `project-kit` plugin has three skills: `/project-kit:bootstrap [idea]` (replaces pasting `00`), `/project-kit:task <ID>` and `/project-kit:hub-refresh`.
+The `project-kit` plugin has ten commands. The main three are `/project-kit:bootstrap [idea]` (replaces pasting `00`), `/project-kit:task <ID>` and `/project-kit:hub-refresh`. The others cover status, settings, checks, decisions, new features, hallucinations and retrospectives (see Quick start).
 
 After any change to the kit, rebuild and commit `dist/`:
 ```bash
@@ -233,6 +240,7 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 3. Update the version line and add a changelog line.
 
 ### Changelog
+- 0.10 (2026-11-30): seven more commands: status, settings, check, decision, feature, hallucination, retro.
 - 0.9 (2026-11-09): plugin description shortened to the 500-character upload limit; the build now checks it.
 - 0.8 (2026-11-09): detailed plugin description and plugin README.
 - 0.7 (2026-11-09): plugin shown as Easyio Technologies, with publisher, description and logo; root marketplace for GitHub installs.
