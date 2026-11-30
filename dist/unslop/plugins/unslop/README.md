@@ -1,6 +1,6 @@
 # unslop
 
-Generated from the project bootstrap kit, version 0.15. Do not edit this folder; change the kit and rebuild.
+Generated from the project bootstrap kit, version 0.16. Do not edit this folder; change the kit and rebuild.
 
 Takes a new project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task in order: decompose, research, evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.
 
@@ -20,6 +20,7 @@ Takes a new project from idea to a documented, guarded and tested repository thr
 - `/unslop:stop [reason] | resume`: force-stop every Unslop agent that is stuck or looping, then report what is half done; `resume` lifts it.
 - `/unslop:recall [checkpoint | task ID | file]`: show the checkpoints, commits and agent stages behind the work, and what changed since each; changes nothing.
 - `/unslop:rollback <checkpoint | before <agent> | task ID | commit>`: put files or commits back to an earlier point after showing exactly what changes; needs the owner's "proceed".
+- `/unslop:design [direction | update <what> | check | refresh]`: create or change the design system: tokens, typography, logo concepts, components, design guardrails and artboards for owner review.
 - `/unslop:audit [path or area]`: check code against the unslop rules and report violations; changes nothing.
 
 ## The six gates

@@ -155,6 +155,17 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
 .gtoday span{position:absolute;bottom:3px;inset-inline-start:5px;font-size:11px;font-weight:700;color:var(--bad);background:var(--panel);padding:0 4px;border-radius:4px}
 .legend i.lbar{width:18px;height:10px}.legend i.ldia{width:10px;height:10px;transform:rotate(45deg);border-radius:2px}
 
+/* Design */
+.dsbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.dsbar .grow{flex:1;min-width:200px}
+.dsgrid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.dslist{display:flex;flex-direction:column;gap:6px}
+.dslist button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;text-align:left}
+.dslist button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
+.dsview{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dsview .head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dsframe{width:100%;height:760px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel-2)}
+.dsbar a{color:var(--accent);font-weight:600}
+
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
   h1{font-size:22px}.wrap{padding-block:18px 56px;gap:16px}.logo{width:38px;height:38px;font-size:16px}
@@ -166,6 +177,7 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
   table.tasks td:nth-child(1){display:none}table.tasks td:nth-child(2){grid-column:1/-1}table.tasks td:nth-child(5){justify-self:end}
   table.tasks td:nth-child(5) .chip{display:none}
   .gantt{--gl:150px}.glabel .id{display:none}.tlm li{grid-template-columns:1fr}
+  .dsgrid{grid-template-columns:1fr}.dslist{flex-direction:row;overflow-x:auto;padding-bottom:4px}.dslist button{flex:none}.dsframe{height:620px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -191,6 +203,7 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
   <section id="p-gantt" role="tabpanel" hidden><div id="gthost"></div></section>
   <section id="p-queue" role="tabpanel" hidden><div id="queue" style="display:flex;flex-direction:column;gap:12px"></div></section>
   <section id="p-screens" role="tabpanel" hidden><div id="scrhost"></div></section>
+  <section id="p-design" role="tabpanel" hidden><div id="dshost"></div></section>
   <section id="p-flow" role="tabpanel" hidden><div class="legend" id="legend"></div><div id="flows" style="display:flex;flex-direction:column;gap:16px;margin-top:12px"></div></section>
   <section id="p-git" role="tabpanel" hidden><div id="githost"></div></section>
   <section id="p-glossary" role="tabpanel" hidden><input type="search" id="gsearch" placeholder="Search terms" aria-label="Search terms"><div id="gbody" style="margin-top:12px"></div></section>
@@ -200,7 +213,7 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
 (function () {
   'use strict';
   /* ---------- store adapter: the only place that knows where data lives ---------- */
-  var FILES = { plan: 'plan.json', reviews: 'reviews.json', screens: 'screens.json', flows: 'flows.json', git: 'git.json', glossary: 'glossary.json', info: 'info.json' };
+  var FILES = { plan: 'plan.json', reviews: 'reviews.json', screens: 'screens.json', flows: 'flows.json', git: 'git.json', glossary: 'glossary.json', info: 'info.json', design: 'design.json' };
   var STORE = {
     kind: 'static', db: null, canWrite: false,
     load: function (name) { return fetch('data/' + FILES[name], { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); },
@@ -226,11 +239,11 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
   function key(s) { return String(s).replace(/[^A-Za-z0-9_\-]/g, '_'); }
   function avg(list) { var l = list.filter(function (t) { return t.status !== 'waived'; }); return l.length ? l.reduce(function (s, t) { return s + (t.pct || 0); }, 0) / l.length : 0; }
   var STATUS = { done: 'Done', doing: 'In progress', todo: 'Not started', blocked: 'Blocked', waived: 'Waived' };
-  var D = { plan: { items: [] }, reviews: { items: [] }, screens: { items: [] }, flows: { diagrams: [], legend: [] }, git: {}, glossary: { items: [] }, info: {} };
+  var D = { plan: { items: [] }, reviews: { items: [] }, screens: { items: [] }, flows: { diagrams: [], legend: [] }, git: {}, glossary: { items: [] }, info: {}, design: { boards: [] } };
   var reviews = {};
 
   /* ---------- tabs ---------- */
-  var TABS = [['progress', 'Progress'], ['timeline', 'Timeline'], ['gantt', 'Gantt'], ['queue', 'Owner review'], ['screens', 'Screens'], ['flow', 'System flow'], ['git', 'Git'], ['glossary', 'Glossary']];
+  var TABS = [['progress', 'Progress'], ['timeline', 'Timeline'], ['gantt', 'Gantt'], ['queue', 'Owner review'], ['screens', 'Screens'], ['design', 'Design'], ['flow', 'System flow'], ['git', 'Git'], ['glossary', 'Glossary']];
   var tabsEl = document.getElementById('tabs');
   TABS.forEach(function (t) {
     var b = el('button', null, t[1]); b.type = 'button'; b.id = 't-' + t[0]; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'p-' + t[0]);
@@ -242,6 +255,7 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
     TABS.forEach(function (t) { document.getElementById('t-' + t[0]).setAttribute('aria-selected', String(t[0] === name)); document.getElementById('p-' + t[0]).hidden = t[0] !== name; });
     if (name === 'flow' && !shown.flow) { shown.flow = true; renderFlows(); }
     if (name === 'screens') renderScreens();
+    if (name === 'design') renderDesign();
     if (name === 'timeline') renderTimeline();
     if (name === 'gantt') renderGantt();
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
@@ -498,6 +512,8 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
     host.appendChild(el('h2', null, 'Done and awaiting your review (' + waiting.length + ')'));
     if (!waiting.length) host.appendChild(el('p', 'note', 'Nothing awaiting review.'));
     waiting.forEach(function (t) { host.appendChild(item(t.id + ' ' + t.name, t.pr || '', '')); });
+    var boards = ((D.design || {}).boards || []).filter(function (b) { return !reviews['design_' + b.id]; });
+    if (boards.length) { host.appendChild(el('h2', null, 'Design boards awaiting your review (' + boards.length + ')')); boards.forEach(function (b) { host.appendChild(item('Design: ' + (b.title || b.id), 'Design tab', '')); }); }
   }
 
   /* ---------- screens ---------- */
@@ -525,6 +541,43 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
       host.appendChild(g);
     });
     if (!D.screens.items.length) host.appendChild(el('p', 'note', 'No screens yet.'));
+  }
+
+  /* ---------- design (15-design-system.md, section 8) ---------- */
+  var dsBoard = null, dsTheme = 'light';
+  function renderDesign() {
+    var host = document.getElementById('dshost'); host.textContent = '';
+    var d = D.design || {}, boards = d.boards || [];
+    if (!boards.length || !d.path) { host.appendChild(el('p', 'note', 'No design system yet. It is made in Phase 2 for projects with a user interface (/unslop:design).')); return; }
+    if (!dsBoard || !boards.some(function (b) { return b.id === dsBoard; })) dsBoard = boards[0].id;
+    var approved = boards.filter(function (b) { return decisionOf('design_' + b.id) === 'approved'; }).length;
+    var bar = el('div', 'dsbar');
+    bar.appendChild(el('p', 'note grow', 'Reference boards drawn from the design tokens. Approve each board or ask for changes; the system is approved when every board is.'));
+    bar.appendChild(el('span', 'chip ' + (d.status === 'approved' ? 'done' : 'doing'), (d.status || 'proposed') + (d.version ? ' · v' + d.version : '')));
+    bar.appendChild(el('span', 'note', approved + ' of ' + boards.length + ' approved'));
+    var seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Theme of the boards');
+    ['light', 'dark'].forEach(function (t) { var b = el('button', null, t === 'light' ? 'Light' : 'Dark'); b.type = 'button'; b.setAttribute('aria-pressed', String(t === dsTheme)); b.onclick = function () { dsTheme = t; renderDesign(); }; seg.appendChild(b); });
+    bar.appendChild(seg);
+    var all = el('a', null, 'Open all boards'); all.href = d.path; all.target = '_blank'; all.rel = 'noopener'; bar.appendChild(all);
+    host.appendChild(bar);
+    var grid = el('div', 'dsgrid'), list = el('div', 'dslist'); list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Boards');
+    boards.forEach(function (b) {
+      var btn = el('button'); btn.type = 'button'; btn.setAttribute('aria-pressed', String(b.id === dsBoard));
+      btn.appendChild(el('span', null, b.title || b.id));
+      var dec = decisionOf('design_' + b.id); btn.appendChild(el('span', 'chip ' + (dec === 'none' ? 'none' : dec), dec === 'approved' ? '✓' : dec === 'changes' ? '!' : '·'));
+      btn.onclick = function () { dsBoard = b.id; renderDesign(); }; list.appendChild(btn);
+    });
+    var cur = boards.filter(function (b) { return b.id === dsBoard; })[0];
+    var view = el('div', 'panel dsview'), head = el('div', 'head');
+    var h = el('div'); h.appendChild(el('h3', null, cur.title || cur.id)); if (cur.note) h.appendChild(el('p', 'note', cur.note));
+    head.appendChild(h); head.appendChild(reviewButton('design_' + cur.id, 'design', 'Design board: ' + (cur.title || cur.id), function () { return view; }));
+    view.appendChild(head);
+    var frame = el('iframe', 'dsframe'); frame.title = (cur.title || cur.id) + ' board, ' + dsTheme + ' theme'; frame.loading = 'lazy';
+    frame.src = d.path + '?board=' + encodeURIComponent(cur.id) + '&theme=' + dsTheme;
+    // Same-origin boards grow to fit; a board on another host keeps the fixed height.
+    frame.onload = function () { try { var hgt = frame.contentDocument.body.offsetHeight; if (hgt > 200) frame.style.height = (hgt + 4) + 'px'; } catch (e) {} };
+    view.appendChild(frame);
+    grid.appendChild(list); grid.appendChild(view); host.appendChild(grid);
   }
 
   /* ---------- flows ---------- */

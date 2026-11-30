@@ -30,7 +30,7 @@ documentation/
   modules/<module>.md                      # one per feature area: workflows, data, edge cases, status
   templates/                               # PR template copy, ADR template copy, checklists
 ```
-Add a `design-system/` folder only if the project has a user interface with brand rules; then include tokens and component rules and say which files are design-owned and never edited by the agent.
+Add a `design-system/` folder if the project has a user interface, built as `15-design-system.md` describes: `design-system.md`, `guardrails.md`, `tokens.json` and its generated files, `logo/` and `artboards/`. Say which files are design-owned and never edited by the agent.
 
 ## Per-file specification
 

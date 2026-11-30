@@ -1,0 +1,16 @@
+{
+  "updatedAt": "2026-11-30",
+  "path": "design/artboards/index.html",
+  "version": "0.1.0",
+  "status": "proposed",
+  "guardrails": "documentation/design-system/guardrails.md",
+  "boards": [
+    { "id": "brand", "title": "Brand", "note": "Name, promise and personality." },
+    { "id": "colour", "title": "Colour", "note": "Both themes and every contrast pair." },
+    { "id": "type", "title": "Typography", "note": "Families, licences and the type scale." },
+    { "id": "layout", "title": "Layout", "note": "Spacing, radius, elevation and motion." },
+    { "id": "components", "title": "Components", "note": "Every state of the core components." },
+    { "id": "logo", "title": "Logo", "note": "Concepts, variants, clear space and misuse." },
+    { "id": "screen", "title": "Sample screen", "note": "The system applied to one screen." }
+  ]
+}

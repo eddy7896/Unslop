@@ -62,7 +62,7 @@ Applies only if the project has a user interface.
 
 | ID | Rule | Enforced by |
 |---|---|---|
-| UI-1 | **Design tokens only.** Colours, spacing, type and radii come from tokens or component primitives; no arbitrary inline values. | scan, lint |
+| UI-1 | **Design tokens only.** Colours, spacing, type and radii come from tokens or component primitives; no arbitrary inline values. The tokens and the design guardrails are in `documentation/design-system/` (`15`). | scan, lint |
 | UI-2 | **Every async state is designed:** loading (skeletons), empty, error, and disabled or submitting, for every view. | review, screen capture (`11`) |
 | UI-3 | **Semantic HTML.** `<button>`, `<a>`, `<nav>`, `<main>`, `<form>`, not clickable `<div>`s. | scan, lint (`jsx-a11y`) |
 | UI-4 | **Keyboard and focus.** Focus is trapped in modals and drawers and restored on close; focus rings are visible. | test (E2E), review |

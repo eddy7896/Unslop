@@ -58,7 +58,7 @@ Draft all of these as *Proposed* at Gate 2 so the owner can accept, change or st
 | 0007 | Money and time | integer minor units; rounding; currency; time zones and "today" | no floating point for money; store UTC |
 | 0008 | Offline and sync (if any) | local database, queue, conflict rule per entity, idempotency, what is never queued | server is the source of truth; device saves first |
 | 0009 | Languages and direction | default language; explicit choice; right-to-left; where strings live; who reviews translations | no auto-detect; strings in one package; drafts never marked reviewed without a native reviewer |
-| 0010 | Design foundation (if UI) | tokens, accessibility floor, components, theme policy | semantic tokens only; contrast and size minimums checked by tests |
+| 0010 | Design foundation (if UI) | the chosen design direction, tokens, typography and its licences, logo status, accessibility floor, components, theme policy (`15`) | semantic tokens only; the design guardrails DS-1 to DS-14; contrast, size and motion minimums checked by `design-check.mjs` |
 | 0011 | Privacy and data protection | classes of data, purposes, consent, retention, erasure, sub-processors, breach response; **legal points unverified until counsel confirms** | minimise; purpose-limit; retention schedule; audit |
 | 0012 | Secrets and environments | where secrets live, how local, staging and production differ, who can deploy | never in the repo; `.env.example` names only |
 | 0013 | Branching, environments and release | the model in `06`; protected branches; who merges; who deploys | see `06` |

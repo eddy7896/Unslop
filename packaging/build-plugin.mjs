@@ -312,6 +312,43 @@ Builders' separate worktrees (${ref('13', '3')}) are not covered by checkpoints;
 `,
   },
   {
+    name: 'design',
+    hint: '[direction | update <what> | check | refresh]',
+    summary: 'create or change the design system: tokens, typography, logo concepts, components, design guardrails and artboards for owner review',
+    description: 'Create or update the project design system: design tokens, typography, logo concepts, components, design guardrails and reference artboards, checked by a script and reviewed on the hub.',
+    references: ['15', '03', '07', '09', '14'],
+    scripts: ['design-check'],
+    tests: false,
+    assets: ['design-template'],
+    body: () => `# Design system
+
+Everything you need is in ${ref('15')}: read it first. The starting files are in \`assets/design-template/\` in this skill's folder: \`tokens.json\`, the generated \`tokens.css\` and \`tokens.js\`, \`logo/\` and \`artboards/index.html\`. The check is \`scripts/design-check.mjs\` in this skill's folder, or the project's \`tools/checks/design-check.mjs\` once copied.
+
+The argument picks the mode:
+- **none or \`direction\`:** create the design system (below). If \`documentation/design-system/\` already exists, show its status and ask what to change instead.
+- **\`update <what>\`:** change one part (a colour, the type scale, the logo, a component) by ${ref('15', '11')}.
+- **\`check\`:** run the check and report; change nothing.
+- **\`refresh\`:** rebuild the generated files and copy the folder to \`hub/design/\`; change no design values.
+
+## Create it
+1. **Read** the Project Brief, ADR-0010 if it exists, \`documentation/code_rules.md\` (the UI rules) and any brand material the owner has. Existing brand material wins.
+2. **Interview** with the questions in ${ref('15', '2')}, at most four at a time, with defaults. Skip what the brief already answers.
+3. **Propose two or three directions** in one table (mood, primary colour, font pairing with its licence, what each suits) with a recommendation. Wait for the owner's choice. Record it in ADR-0010 as *Proposed* (${ref('03')}).
+4. **Build** \`documentation/design-system/\` (${ref('15', '3')}) from the template:
+   - \`tokens.json\` with the chosen direction (${ref('15', '4')}). Choose colours so every contrast pair passes in both themes; compute, do not eyeball.
+   - typography from ${ref('15', '5')}: verify each font's licence at its source, or mark it **unverified**.
+   - two or three logo concepts as simple SVG files in \`logo/\` (${ref('15', '6')}), with the same file names as the template so the artboards find them. Say plainly that they are concepts and that the owner must check the name and trademark.
+   - \`design-system.md\` (direction, colour use, typography, components with their states, voice) and \`guardrails.md\` (the table in ${ref('15', '9')}, each rule adopted, adapted or not applicable with a reason).
+   - \`artboards/index.html\` copied unchanged from the template; replace only the sample screen with the product's most important screen, built from tokens.
+5. **Build and check:** \`node "\${CLAUDE_SKILL_DIR}/scripts/design-check.mjs" build --dir documentation/design-system\`, then the same command without \`build\`. Fix every finding in \`tokens.json\`, never in the generated files and never by loosening a limit.
+6. **Show it:** copy \`documentation/design-system/\` to \`hub/design/\` and list each board in the hub's \`design.json\` (${ref('09')}). Give the owner the hub link, or the path of \`artboards/index.html\` if there is no hub yet.
+7. **From Gate 4 on**, copy \`design-check.mjs\` into \`tools/checks/\`, add it to the check commands in \`AGENTS.md\` and CI as \`E-DS\`, and show it failing once on a deliberately bad token (${ref('15', '10')}).
+8. **Report:** the direction, each file written, the check result with numbers, the boards waiting for review, and **Not verified** (font licences, trademark, anything you could not load) (${ref('07', '5')}).
+
+The system is \`proposed\` until the owner approves every board. Never set \`meta.status\` to \`approved\` or mark ADR-0010 *Accepted* without the owner's own words.
+`,
+  },
+  {
     name: 'audit',
     hint: '[path or area]',
     summary: 'check code against the unslop rules and report violations; changes nothing',
@@ -381,10 +418,11 @@ function build(out) {
       'disable-model-invocation': true,
     },
     body: master,
-    references: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'],
+    references: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15'],
   });
   cpSync(join(KIT, 'hub-template'), join(bootstrap, 'assets', 'hub-template'), { recursive: true });
-  cpSync(join(KIT, 'scripts'), join(bootstrap, 'scripts'), { recursive: true });
+  cpSync(join(KIT, 'design-template'), join(bootstrap, 'assets', 'design-template'), { recursive: true });
+  cpSync(join(KIT, 'scripts'), join(bootstrap, 'scripts'), { recursive: true, filter: (src) => !src.endsWith('design-check.test.mjs') });
 
   writeSkill(plugin, 'task', {
     meta: {
@@ -395,7 +433,7 @@ function build(out) {
       'disable-model-invocation': true,
     },
     body: `The task to work on is the argument below. If there is none, read the plan and ask which task to take. Read the working preferences first, as section 4 below says. Solo or team, every task runs in three tiers: decompose, research, build (evals, code, verify, review, record). If the preferences call for a team, every stage in [13](references/${byNumber('13')}) is required: read it before step 1, and never do an agent's stage yourself. For definition-of-done item 7, follow the \`hub-refresh\` skill. Phase, gate and plan-change rules are in [08](references/${byNumber('08')}).\n\n${read('07-agent-operating-protocol.md')}`,
-    references: ['08', '12', '13', '14'],
+    references: ['08', '12', '13', '14', '15'],
   });
 
   writeSkill(plugin, 'hub-refresh', {
@@ -429,10 +467,11 @@ function build(out) {
       body: s.body(),
       references: s.references,
     });
+    for (const name of s.assets || []) cpSync(join(KIT, name), join(dir, 'assets', name), { recursive: true });
     for (const name of s.scripts || []) {
-      mkdirSync(join(dir, 'scripts', 'test'), { recursive: true });
+      mkdirSync(join(dir, 'scripts', s.tests === false ? '' : 'test'), { recursive: true });
       cpSync(join(KIT, 'scripts', `${name}.mjs`), join(dir, 'scripts', `${name}.mjs`));
-      cpSync(join(KIT, 'scripts', 'test', `${name}.test.mjs`), join(dir, 'scripts', 'test', `${name}.test.mjs`));
+      if (s.tests !== false) cpSync(join(KIT, 'scripts', 'test', `${name}.test.mjs`), join(dir, 'scripts', 'test', `${name}.test.mjs`));
     }
   }
 }

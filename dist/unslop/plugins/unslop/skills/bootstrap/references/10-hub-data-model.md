@@ -11,6 +11,7 @@ Everything the hub shows lives in a few small JSON documents. The page only rend
 | `flows` | agent | page | diagram sources and legend |
 | `git` | agent | page | branch tree, ledger, rules, owner actions, read date |
 | `glossary` | agent | page | terms |
+| `design` | agent | page | where the artboards are, the design system's version and status, and the list of boards |
 | `datasets/tasks` (dashboard only) | agent | dashboard page | pointer to the tasks table file and its update note |
 
 ## 2. `plan/tasks`
@@ -124,6 +125,14 @@ Facts come from `git` and the host CLI at refresh time; `readAt` is shown on the
 
 ## 7. `glossary`
 `[{ "term": "Tenant", "definition": "...", "group": "Platform" }]`, generated from `glossary.md`; the page offers a search box.
+
+## 7b. `design`
+```json
+{ "updatedAt": "2026-11-30", "path": "design/artboards/index.html", "version": "0.1.0", "status": "proposed",
+  "guardrails": "documentation/design-system/guardrails.md",
+  "boards": [ { "id": "colour", "title": "Colour", "note": "Both themes and every contrast pair." } ] }
+```
+`path` is relative to the hub page; `id` matches a board in the artboards page (`?board=<id>`). Reviews use the key `design_<id>`. Leave `boards` empty for a project with no user interface; the tab then says so.
 
 ## 8. Dashboard (optional second page)
 A dashboard reads one table (`tasks.json` rows: `phase, phase_name, id, task, status, pct`) generated from the plan data. Update order after each task: (1) plan data, (2) regenerate the rows file, (3) upload it as an asset, (4) write the dataset pointer (`source.url`, `updated.at`, `updated.by`) with the document version. Never edit the dashboard's rows by hand.

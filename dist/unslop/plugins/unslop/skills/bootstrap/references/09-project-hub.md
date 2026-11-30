@@ -1,6 +1,6 @@
 # 09. The Project Hub: one place for progress, screens, architecture and decisions
 
-Purpose: the owner (who may not open the repository) reads **everything about the project in one page** and can **review and approve** work there. It is both a live progress report and living system documentation. A typical hub has these tabs: Progress, Timeline, Gantt, Owner review, UI assets, Screens, Demo, System flow, Git and glossary.
+Purpose: the owner (who may not open the repository) reads **everything about the project in one page** and can **review and approve** work there. It is both a live progress report and living system documentation. A typical hub has these tabs: Progress, Timeline, Gantt, Owner review, Screens, Design, Demo, System flow, Git and glossary.
 
 Build it at **Gate 3b** (right after the documents are reviewed) as a small empty shell with the plan loaded, then keep it current as part of finishing every task. A hub that is updated "when asked" is wrong within a week.
 
@@ -12,7 +12,7 @@ Build it at **Gate 3b** (right after the documents are reviewed) as a small empt
 | **Gantt** | one bar per scheduled task from start to due, filled by percent, grouped by phase; milestone markers, a today line, overdue outlines; week or month zoom | the same plan data | as for Timeline |
 | **Owner review** | every item awaiting the owner, with Approve / Request changes and a comment; the decisions log | review records (`reviews/*`) | the owner clicks; the agent reads and acts |
 | **Screens** | every screen of every app, as built, per language and direction, with its status (planned / built / open PR) and per-screen review | the screens data + captured images (`11`) | after each UI task |
-| **UI assets** | the design-system components exactly as rendered (only if the project has a UI library) | specimen data generated from the component library | the library changes |
+| **Design** | the design system's artboards (brand, colour, typography, layout, components, logo, sample screen) in light or dark, each with its own review; the version and status | `design.json` and `hub/design/`, copied from `documentation/design-system/` (`15`, section 8) | tokens, the logo or a component change |
 | **System flow** | architecture and flow diagrams, built parts vs planned parts | diagrams in the page, mirrored from `system_architecture.md` | an ADR changes the architecture; a part is built |
 | **Git and glossary** | branch tree, branch table, module ownership, PR ledger, merge rules, owner actions, glossary | read from git and the host, not from memory | branches/PRs/rules change |
 | **Demo / environments** | how to run a demo with sample accounts (local only), staging URL, health | environment document | the demo or environments change |
@@ -54,7 +54,7 @@ A dashboard (a second page with charts) may read the same plan data; keep one so
 1. Plan data: set `status` and `pct` of the task (done = 100) with the PR number; keep umbrella percents derived. When a task is done, set `doneOn` to the merge date. When a gate passes or a release ships, set its milestone's `done` to true. If a planned date moved, update it and say why.
 2. Dashboard data (if any): rebuild the task rows from the plan data and write the dataset pointer.
 3. Git tab: re-read branches and PRs from git/`gh`; update the PR ledger, owner actions, and any rule changes.
-4. Screens: after a UI task, capture the new screens (`11`) and mark merged ones `built`.
+4. Screens: after a UI task, capture the new screens (`11`) and mark merged ones `built`. Design: if `documentation/design-system/` changed, copy it to `hub/design/` and update the version and status in `design.json`.
 5. System flow: if an ADR changed the architecture or a planned part is now built, update the diagrams and the legend.
 6. Owner review: read new reviews, act, record the resolution.
 7. Say in the final message of the task **what changed on the hub**.

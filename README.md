@@ -2,14 +2,15 @@
 
 Unslop, by Easyio Technologies, is a Claude Code plugin and prompt kit. It turns an idea into a documented, guarded, tested repository with disciplined branches and a live Project Hub, and it keeps AI-written code to 60 engineering rules. It follows the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
-Version 0.15, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+Version 0.16, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 **At a glance**
 - **Six approval gates** from the first interview to an enforced git workflow; plugin hooks stop the agent writing past the current gate.
 - **Tiered tasks:** every task is decomposed, researched, then built in five sub-tiers (evals, code, verify, review, record), solo or with eight specialist agents. Agents that loop are stopped automatically, `/unslop:stop` force-stops them all, and `/unslop:recall` and `/unslop:rollback` take you back to a checkpoint saved around every agent.
 - **Unslop rules:** 60 rules for AI-written code (backend, API, code, UI, security, CI), a zero-dependency scan, and `rules` and `audit` commands.
 - **Checks that fail:** drift checks, a hallucination golden set with trap questions, evals and tests, each shown failing before it passes.
-- **Project Hub:** one page, light or dark, showing progress, a timeline, a Gantt chart, owner reviews, screens, system flows, git and the glossary.
+- **Design system:** for any product with a user interface, `/unslop:design` builds design tokens, typography, logo concepts, components and 14 design guardrails, proved by a design check and shown on artboards you approve.
+- **Project Hub:** one page, light or dark, showing progress, a timeline, a Gantt chart, owner reviews, screens, the design boards, system flows, git and the glossary.
 
 ## Quick start
 The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on the machine. The repository is public, so no git login is needed. In Claude Code:
@@ -38,6 +39,7 @@ To get a new version later, run `/plugin marketplace update unslop`. Each [relea
 | `/unslop:stop [reason]` | force-stop every Unslop agent that is stuck or looping and report what is half done; `/unslop:stop resume` lifts it |
 | `/unslop:recall [checkpoint, task ID or file]` | see the checkpoints taken around each agent, the commits and what changed since; changes nothing |
 | `/unslop:rollback <target>` | go back to a checkpoint, to before an agent ran, or undo a task's commits, after a preview and your "proceed" |
+| `/unslop:design [direction, update, check or refresh]` | create or change the design system: tokens, typography, logo concepts, components, design guardrails and artboards for your review |
 
 Every task runs in order: **1 Decompose, 2 Research, 3 Build**. Build has five sub-tiers: Evals, Code, Verify, Review, Record. The first time, the agent asks whether to work solo or as a team, how much control you keep, and how much it writes in chat. See [13-multi-agent-mode.md](13-multi-agent-mode.md).
 
@@ -48,7 +50,7 @@ node packaging/build-plugin.mjs
 ```
 
 ```bash
-node --test scripts/test/scripts.test.mjs scripts/test/unslop-scan.test.mjs scripts/test/unslop-checkpoint.test.mjs packaging/test/gate-guard.test.mjs
+node --test scripts/test/scripts.test.mjs scripts/test/unslop-scan.test.mjs scripts/test/unslop-checkpoint.test.mjs scripts/test/design-check.test.mjs packaging/test/gate-guard.test.mjs
 ```
 
 ---
@@ -85,7 +87,8 @@ Unslop/
   12-company-defaults.md                     company-wide standards; fill in once
   13-multi-agent-mode.md                     agent roles, working preferences, chat detail
   14-unslop-rules.md                         60 engineering rules for AI-written code, and how each is enforced
-  scripts/                                   drift, branch-policy, grader, plan-seed, unslop-scan and checkpoint scripts, with tests
+  15-design-system.md                        design tokens, typography, logo, components, 14 design guardrails, artboards
+  scripts/                                   drift, branch-policy, grader, plan-seed, unslop-scan, checkpoint and design-check scripts, with tests
   packaging/build-plugin.mjs                 builds the Claude Code plugin from these files
   packaging/hooks/                           the guard that enforces gates and agent roles
   packaging/agents/                          the eight specialist agents
@@ -94,14 +97,19 @@ Unslop/
   dist/unslop-<version>.zip                  the plugin as a zip, also attached to each release
   hub-template/
     index.html                               a working single-file hub page (light and dark)
-    data/*.json                              sample plan with dates and milestones, reviews, screens, flows, git, glossary, info
+    data/*.json                              sample plan with dates and milestones, reviews, screens, design, flows, git, glossary, info
+    design/                                  a copy of design-template/, shown on the Design tab
+  design-template/
+    tokens.json, tokens.css, tokens.js       sample design tokens and the files generated from them
+    logo/*.svg                               sample logo concepts in every variant
+    artboards/index.html                     the reference boards, drawn from the tokens
 ```
 
 | Phase in the master prompt | Gate | Files the agent reads |
 |---|---|---|
 | 0 Discovery interview | 1 Project Brief confirmed | `01` |
-| 1 Architecture proposal | 2 Architecture approved | `03` (starter ADRs as drafts) |
-| 2 Documentation set | 3 Documents reviewed | `02`, `03`, `08` |
+| 1 Architecture proposal | 2 Architecture approved | `03` (starter ADRs as drafts), `15` (design direction, if UI) |
+| 2 Documentation set | 3 Documents reviewed | `02`, `03`, `08`, `14`, `15` and `design-template/` (if UI) |
 | 2b Project Hub | 3b Hub live | `09`, `10`, `11`, `hub-template/` |
 | 3 Guardrails, hallucination checks, drift, evals, tests | 4 Checks green | `04`, `05` |
 | 4 Repository, branching, pull requests | 5 Workflow enforced | `06` |
@@ -164,7 +172,7 @@ Edit the kit (not each project) for things that are the same everywhere:
 
 ### Before the first session (about 15 minutes)
 1. Create an empty repository (or a clean branch) on your code host. Do not add code.
-2. Copy this folder into it as `documentation/templates/project-bootstrap-prompt/`, **or** keep it outside and give the agent its absolute path. Either way the agent must be able to read every file (`00` to `14` and `hub-template/`).
+2. Copy this folder into it as `documentation/templates/project-bootstrap-prompt/`, **or** keep it outside and give the agent its absolute path. Either way the agent must be able to read every file (`00` to `15`, `hub-template/` and `design-template/`).
 3. Write down, in a note you can paste, what you already know: what you are building, who for, what exists today, constraints (law, deadline, company standards), and the apps you imagine. Rough is fine; section 5 has an example.
 4. Decide who the **project owner** is (the person who approves gates) and make sure they are in the session.
 5. Decide where the hub will live and who may view it (3.2, item 4).
@@ -209,7 +217,7 @@ If a bootstrap session is lost, start a new one the same way: the agent resumes 
 ---
 
 ## 4b. Using it as a Claude Code plugin
-The `unslop` plugin has fifteen commands. The main three are `/unslop:bootstrap [idea]` (replaces pasting `00`), `/unslop:task <ID>` and `/unslop:hub-refresh`. The others cover status, settings, checks, decisions, new features, hallucinations, retrospectives, the unslop code rules and audits, a force stop for stuck agents, and recall and rollback (see Quick start).
+The `unslop` plugin has sixteen commands. The main three are `/unslop:bootstrap [idea]` (replaces pasting `00`), `/unslop:task <ID>` and `/unslop:hub-refresh`. The others cover status, settings, checks, decisions, new features, hallucinations, retrospectives, the unslop code rules and audits, a force stop for stuck agents, recall and rollback, and the design system (see Quick start).
 
 After any change to the kit, rebuild and commit `dist/`:
 ```bash
@@ -260,6 +268,7 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 4. After merging, tag the release (`v<version>`) and attach `dist/unslop-<version>.zip`.
 
 ### Changelog
+- 0.16 (2026-11-30): design system (`15`) and `/unslop:design`: design tokens with light and dark themes, typography with licences, SVG logo concepts, core components, 14 design guardrails (DS-1 to DS-14), a design check that proves the measurable ones and keeps generated token files current, reference artboards, and a Design tab on the Project Hub with per-board owner review.
 - 0.15 (2026-11-30): manual controls. `/unslop:stop` force-stops every Unslop agent and has the Lead report half-done work (`resume` lifts it); the hook stops an agent that repeats the same call or runs past 250 calls, and enforces the two-fix limit. Checkpoints are saved around every agent; `/unslop:recall` shows them and `/unslop:rollback` goes back to one, or reverts a task's commits, only after the owner says "proceed".
 - 0.14 (2026-11-30): Project Hub redesign: design tokens with dark mode and a theme switch (auto, light, dark), a summary row (complete, tasks done, overdue, next milestone), refreshed tabs, cards and tables, and task rows that become cards on a phone.
 - 0.13 (2026-11-30): unslop rules (`14`): 60 engineering rules for AI-written code, a zero-dependency scan, and the `rules` and `audit` commands; wired into Gate 2 to 4, the definition of done, and the Builder, Fixer and Reviewer.
