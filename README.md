@@ -4,7 +4,7 @@
 
 **A Claude Code plugin that keeps AI-built software from turning into slop.** Unslop takes a project from a rough idea to a documented, guarded and tested repository. You approve each gate, every task follows the same order, and written rules are checked instead of trusted.
 
-Version 0.21.0. Published by Easyio Technologies.
+Version 0.22.0. Published by Easyio Technologies.
 
 > **Status: early release.** Parts of Unslop are covered by automated tests, but the whole workflow has not yet been run end to end on a new project. Try it on a small, low-risk project first.
 
@@ -13,7 +13,7 @@ Version 0.21.0. Published by Easyio Technologies.
 - **Click, don't type.** Questions and decisions arrive as cards with four options and a recommendation, plus "Other" for your own answer.
 - **Ordered tasks.** Each task is decomposed and researched, then built in order: evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat.
 - **60 engineering rules** for AI-written code (backend, API, code, UI, security, CI), with a scanner for common violations. A confirmed violation blocks the merge.
-- **A design system** for products with a user interface: design tokens, typography, logo concepts, components, 61 design rules, a token check, a code scan and boards you approve.
+- **A design system** for products with a user interface: design tokens, typography, logo concepts, components, 78 design rules, a token check, a code scan and boards you approve.
 - **A Project Hub.** One web page, light or dark, showing progress, schedule, your reviews, screens, design boards, system diagrams, git and a glossary.
 - **Checks against drift and hallucination.** Instructions and scripts for drift checks, a question set with trap questions, evals and tests.
 - **Brakes.** Looping agents are stopped, you can force-stop all of them, and you can roll files back to a checkpoint.

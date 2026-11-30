@@ -146,4 +146,8 @@ The short form Builders keep open while they work. Each line names the rule that
 
 **Responsive and interaction:** no `100vh` (RSP-4) · no sideways page scroll (RSP-5) · no `useEffect` fetching (UI-6) · no missing loading, empty, error or submitting states (UI-2, FRM-4) · no layout animation, linear easing or transitions over 300ms (MOT-1 to MOT-3) · no broken native behaviour (INT-2, UI-3) · no wiped forms or validation while typing (FRM-2) · no unguarded destructive actions (FBK-1) · no workflows in modals, hidden desktop navigation or stacked pop-ups (HIE-5).
 
+**Scroll, pointer and zoom:** no scroll-jacking, scroll bleed, covered anchors or infinite traps (SCR-1 to SCR-4) · no hover styles on touch, instant hover menus or gesture-only actions (PTR-1, PTR-2, GES-1) · no centre-only zoom, unbounded pan, trapped page scroll or disabled browser zoom (ZOM-1 to ZOM-4).
+
+**Conversion and speed:** no vague headline or competing actions (CVR-1) · no invented proof or promises (CVR-2) · no unneeded fields (CVR-3) · no pages past the Core Web Vitals limits (PRF-2).
+
 **CI and repository:** no merge without passing gates (CI-1) · no commits without secret scanning and dependency audits (CI-2, CI-3) · no installs without a frozen lockfile (CI-4) · no migrations that break rollback (CI-5) · no huge unreviewed AI diffs (CI-7).

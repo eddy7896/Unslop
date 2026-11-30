@@ -85,6 +85,12 @@ test('SRF-4, SRF-5 and LAY-1: elevation per theme, blur for chrome only, rising 
   assert.deepEqual(only((t) => { t.layer.modal = 900; }), ['LAY-1']);
 });
 
+test('MOT-1: micro and drawer durations have their own ranges', () => {
+  assert.deepEqual(only((t) => { t.motion.duration.micro = 120; t.motion.duration.drawer = 320; }), []);
+  assert.deepEqual(only((t) => { t.motion.duration.micro = 200; }), ['MOT-1']);
+  assert.deepEqual(only((t) => { t.motion.duration.drawer = 350; }), ['MOT-1']);
+});
+
 test('MOT-1 and MOT-2: quick feedback, 150 to 250ms transitions, no linear easing', () => {
   assert.deepEqual(only((t) => { t.motion.duration.instant = 150; t.motion.duration.slow = 400; }), ['MOT-1']);
   assert.deepEqual(only((t) => { t.motion.easing.enter = 'linear'; }), ['MOT-2']);
@@ -141,10 +147,13 @@ test('the code scan flags each pattern once, honours a reasoned allow, and skips
     'export const J = () => <a onClick={open}>Pricing</a>;',
     'export const K = () => <input type="password" onPaste={(e) => e.preventDefault()} />;',
     'export const L = () => <a href="/docs">Read the setup guide</a>;',
+    'export const M = () => <meta name="viewport" content="width=device-width, maximum-scale=1" />;',
+    'import Lenis from "lenis";',
+    'export const N = () => <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=10" />;',
   ].join('\n'));
   writeFileSync(join(root, 'hub', 'index.html'), '<style>.x{padding:10px}</style>');
   const found = scan(root, sample()).map((f) => `${f.rule} ${f.path}`).sort();
-  assert.deepEqual(found, ['SPC-1 src/app.css:1', 'RAD-2 src/app.css:2', 'RSP-4 src/app.css:3', 'MOT-2 src/app.css:4', 'MOT-3 src/app.css:5', 'SRF-3 src/app.css:6', 'ALLOW src/app.css:10', 'FRM-3 src/Form.tsx:1', 'MOT-1 src/app.css:11', 'SRF-3 src/app.css:12', 'TYP-7 src/app.css:13', 'ICN-1 src/Form.tsx:3', 'CNT-1 src/Form.tsx:4', 'INT-2 src/Form.tsx:5', 'INT-2 src/Form.tsx:6'].sort());
+  assert.deepEqual(found, ['SPC-1 src/app.css:1', 'RAD-2 src/app.css:2', 'RSP-4 src/app.css:3', 'MOT-2 src/app.css:4', 'MOT-3 src/app.css:5', 'SRF-3 src/app.css:6', 'ALLOW src/app.css:10', 'FRM-3 src/Form.tsx:1', 'MOT-1 src/app.css:11', 'SRF-3 src/app.css:12', 'TYP-7 src/app.css:13', 'ICN-1 src/Form.tsx:3', 'CNT-1 src/Form.tsx:4', 'INT-2 src/Form.tsx:5', 'INT-2 src/Form.tsx:6', 'ZOM-4 src/Form.tsx:8', 'SCR-1 src/Form.tsx:9'].sort());
 });
 
 test('the command line exits 0, 1 or 2', () => {

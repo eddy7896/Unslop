@@ -124,7 +124,7 @@ Copy these tables into `documentation/design-system/guardrails.md` and mark each
 |---|---|---|
 | SPC-1 | **8pt grid.** Margins, padding and gaps use 8, 16, 24, 32, 48 and 64px; 4, 12 and 20px only for micro spacing such as an icon beside text. | check, scan |
 | SPC-2 | **Proximity.** Card padding (16 to 20px) is never larger than the gap between distinct sections (32 to 64px), so related things sit closer than unrelated ones. | check, review |
-| SPC-3 | **Targets.** At least 44 by 44px on touch; 32 to 36px tall buttons and inputs with a mouse; at least 8px between targets. | check (tokens), review |
+| SPC-3 | **Targets.** At least 44 by 44px on touch; 32 to 36px tall buttons and inputs with a mouse; at least 8px spacing between controls. | check (tokens), review |
 | SPC-4 | **Widths.** Prose is capped at 60 to 75 characters; app containers at 1200 to 1280px. | check (tokens), review |
 
 ### 9.4 Grids and alignment
@@ -177,9 +177,9 @@ Copy these tables into `documentation/design-system/guardrails.md` and mark each
 ### 9.9 Motion and interaction
 | ID | Rule | Enforced by |
 |---|---|---|
-| MOT-1 | **Perceptual speed.** Press and toggle feedback under 100ms; UI transitions 150 to 250ms, never over 300ms. | check, scan |
+| MOT-1 | **Perceptual speed.** Press feedback shows within 100ms. Micro-interactions last 100 to 150ms, UI state changes 150 to 250ms, full-screen drawers and sheets under 350ms; nothing else runs over 300ms. | check, scan |
 | MOT-2 | **Natural easing.** Never linear for UI movement: ease-out for entering, ease-in for exiting. | check, scan |
-| MOT-3 | **Cheap and interruptible.** Animate only `transform` and `opacity`, never `width`, `height`, `margin` or `all`; transitions can reverse mid-flight. | scan, review |
+| MOT-3 | **Cheap and interruptible.** Animate only `transform` and `opacity`, never `width`, `height`, `top`, `left`, `margin`, `padding` or `all`. People can reverse or cancel a transition mid-flight; input is never locked while it runs. | scan, review |
 | MOT-4 | **Reduced motion.** Under `prefers-reduced-motion: reduce`, movement becomes a short fade (`--motion-move` is 0); nothing flashes more than three times a second. | check (generated CSS), review |
 
 ### 9.10 Forms, async states and microcopy
@@ -211,9 +211,44 @@ These were not in the base guidelines; each closes a gap seen in AI-built interf
 | FBK-2 | **Toasts that can be read.** At least 5 seconds, paused on hover and focus, announced to screen readers; never the only place an error that needs action appears. | review |
 | LDG-1 | **Calm loading.** Skeletons match the final layout so nothing jumps; spinners appear only after about 300ms; space for media is reserved with `aspect-ratio`. | review |
 | INT-1 | **Nothing hover-only.** Information and actions reachable on hover are also reachable by tap and keyboard. | review |
-| INT-2 | **Native behaviour intact.** Paste works in password and one-time-code fields; the Back button returns to the previous view; links are real `<a href>` so Cmd or Ctrl-click opens a new tab; buttons are `<button>` (UI-3 in `14`). | scan, review |
+| INT-2 | **Native behaviour intact.** Paste works in password and one-time-code fields; the Back button returns to the previous view; links are real `<a href>` so Cmd or Ctrl-click, middle-click and right-click work; buttons are `<button>` (UI-3 in `14`). | scan, review |
 | DAT-1 | **Charts from tokens.** Chart colours come from `chart-*` tokens that pass 3:1 against the surface, series are labelled directly, and no meaning relies on colour alone. | review |
 | PRF-1 | **Font budget.** The two families of TYP-6 at most, subset where possible, loaded with `font-display: swap`. | review |
+
+### 9.13 Scrolling and navigation
+| ID | Rule | Enforced by |
+|---|---|---|
+| SCR-1 | **Native scroll physics.** Never scroll-jack: no overriding wheel movement and no JavaScript smooth-scroll libraries. | scan, review |
+| SCR-2 | **Contained nested scroll.** Modals, drawers and sidebars that scroll use `overscroll-behavior: contain`, so the page behind does not move. | review |
+| SCR-3 | **Clear of sticky headers.** Anchor targets set `scroll-margin-top`, so a fixed bar never covers a heading. | review |
+| SCR-4 | **No lost place, no endless trap.** Back restores the scroll position. Where people need the footer or compare items, use "Load more" or pagination, not infinite scroll. | review, test |
+| SCR-5 | **Native scroll-driven motion.** Prefer CSS `animation-timeline: scroll()` or `view()` to JavaScript scroll listeners, with content fully usable in browsers that lack it. | review |
+
+### 9.14 Mouse, touch and gestures
+| ID | Rule | Enforced by |
+|---|---|---|
+| PTR-1 | **Distinct pointer states.** `hover`, `active` and `focus-visible` each look different. Hover styles sit inside `@media (hover: hover) and (pointer: fine)`, so touch screens never stick in a hover state. | review |
+| PTR-2 | **Hover intent.** Dropdowns and mega-menus that open on hover wait 100 to 150ms or use a safe-triangle area, and also open by click and keyboard (INT-1). | review |
+| PTR-3 | **Instant touch.** Controls use `touch-action: manipulation` and show press feedback within 100ms (targets and spacing: SPC-3). | review |
+| GES-1 | **Safe gestures.** Every swipe or long-press action also has a visible button or menu. Custom horizontal swipes start away from the 20 to 30px back-gesture zones at the left and right edges. | review, test |
+
+### 9.15 Zoom and pan
+For maps, lightboxes, canvases and any page, since ZOM-4 always applies.
+| ID | Rule | Enforced by |
+|---|---|---|
+| ZOM-1 | **Zoom to the focal point.** Zoom is anchored at the cursor or the pinch midpoint, not the centre of the view. | review, test |
+| ZOM-2 | **Controls and bounds.** Pinch and wheel zoom come with visible `+`, `-` and "Reset" or "Fit to screen" buttons; panning is clamped so content cannot be lost in empty space. | review |
+| ZOM-3 | **No scroll trap.** An embedded canvas or map zooms with Ctrl or Cmd plus scroll on desktop and pans with two fingers on touch, so page scrolling still works. `touch-action: none` applies only to the canvas container. | review |
+| ZOM-4 | **Browser zoom stays on.** Never `user-scalable=no` or `maximum-scale=1` in the viewport tag. | scan |
+
+### 9.16 Conversion and page performance
+CVR rules apply to landing, pricing and sign-up pages; mark them not applicable elsewhere.
+| ID | Rule | Enforced by |
+|---|---|---|
+| CVR-1 | **Clear in five seconds.** Above the fold, the headline says what the product does, who it is for and the concrete outcome, with one unmistakable primary action (HIE-1) and a real picture of the product. | review |
+| CVR-2 | **Honest trust.** Proof (logos, numbers, named quotes) and reassurance ("No credit card required", "Cancel anytime") sit beside the action, and pricing is transparent. Use only claims the owner has confirmed as true and permitted; an agent never invents a logo, number, quote or promise. Missing proof is left out, not filled in. | review |
+| CVR-3 | **Minimal friction.** Ask only for fields that are needed; support autofill and, where the product allows, single sign-on and guest use; nothing pops up on load or stacks (HIE-5). | review |
+| PRF-2 | **Core Web Vitals.** Largest Contentful Paint under 2.5s, Cumulative Layout Shift under 0.1 (give media explicit dimensions) and Interaction to Next Paint under 200ms. | test (lab and field measurement), review |
 
 **Exceptions** follow `14`, section 8: an ADR, or an `unslop-allow RAD-2: reason` comment on the line in code. Never loosen a limit quietly.
 
@@ -222,7 +257,7 @@ These were not in the base guidelines; each closes a gap seen in AI-built interf
 ## 10. Checks
 - `node tools/checks/design-check.mjs` proves the token rules above (exit 0 clean, 1 findings, 2 missing tokens). It runs in CI as `E-DS` (`05`) and is shown failing on a bad token before it is trusted (`05`, section 8).
 - `node tools/checks/design-check.mjs build` after every change to `tokens.json`; commit the generated files with it.
-- `node tools/checks/design-check.mjs scan --root <app source>` flags likely breaches in CSS and UI code: off-grid spacing (SPC-1), radii outside the tokens (RAD-2), `100vh` (RSP-4), linear easing (MOT-2), animated layout properties (MOT-3), decorative gradients (SRF-3) and vague action labels (FRM-3), transitions over 300ms (MOT-1), coloured glows (SRF-3), justified text and thin weights (TYP-7), emoji icons (ICN-1), buzzword copy (CNT-1), and blocked paste or links without `href` (INT-2). It skips `hub/` and `documentation/`. It is pattern matching: confirm each finding before acting, and silence a real exception with `unslop-allow <ID>: reason`.
+- `node tools/checks/design-check.mjs scan --root <app source>` flags likely breaches in CSS and UI code: off-grid spacing (SPC-1), radii outside the tokens (RAD-2), `100vh` (RSP-4), linear easing (MOT-2), animated layout properties (MOT-3), decorative gradients (SRF-3) and vague action labels (FRM-3), transitions over 300ms (MOT-1), coloured glows (SRF-3), justified text and thin weights (TYP-7), emoji icons (ICN-1), buzzword copy (CNT-1), and blocked paste or links without `href` (INT-2), disabled browser zoom (ZOM-4) and scroll-jacking libraries (SCR-1). Drawer and sheet transitions may run up to 349ms. It skips `hub/` and `documentation/`. It is pattern matching: confirm each finding before acting, and silence a real exception with `unslop-allow <ID>: reason`.
 - The unslop scan's UI rules (`14`) catch raw colours, clickable `<div>`s and `useEffect` fetching.
 - Before a UI task is done: a screenshot of each changed screen in both themes and at a phone width (`11`), and the Reviewer's design findings answered.
 

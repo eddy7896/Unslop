@@ -161,6 +161,8 @@ export function check(tokens) {
   const d = tokens.motion?.duration || {};
   for (const [k, v] of Object.entries(d)) {
     if (k === 'instant') { if (v > L.feedbackMax) add('MOT-1', 'motion.duration.instant', `press feedback must be under ${L.feedbackMax}ms`); }
+    else if (k === 'micro') { if (!between(v, [100, L.motionMin])) add('MOT-1', 'motion.duration.micro', `${v}ms is outside 100 to ${L.motionMin}ms`); }
+    else if (k === 'drawer') { if (!between(v, [L.motionMin, 349])) add('MOT-1', 'motion.duration.drawer', 'drawers must run under 350ms'); }
     else if (!between(v, [L.motionMin, L.motionMax])) add('MOT-1', `motion.duration.${k}`, `${v}ms is outside ${L.motionMin} to ${L.motionMax}ms`);
   }
   if (tokens.motion && !('instant' in d)) add('MOT-1', 'motion.duration.instant', 'an instant feedback duration is required');
@@ -238,7 +240,11 @@ export function scanRules(radii) {
     { id: 'RSP-4', files: [STYLE, MARKUP], message: '100vh jumps under mobile browser bars; use 100dvh',
       match: (line) => /\b100vh\b/.test(line) },
     { id: 'MOT-1', files: [STYLE, MARKUP], message: 'transition longer than 300ms feels sluggish; use the motion tokens (150 to 250ms)',
-      match: (line) => { const m = line.match(/(?:transition|animation)(?:-duration)?\s*:([^;}"']*)/i); return !!m && !/\binfinite\b/.test(m[1]) && ms(m[1]).some((v) => v > 300); } },
+      match: (line) => { const m = line.match(/(?:transition|animation)(?:-duration)?\s*:([^;}"']*)/i); return !!m && !/\binfinite\b/.test(m[1]) && ms(m[1]).some((v) => v > (/drawer|sheet/i.test(line) ? 349 : 300)); } },
+    { id: 'ZOM-4', files: [MARKUP], message: 'browser zoom is disabled; remove user-scalable=no and maximum-scale=1',
+      match: (line) => /user-scalable\s*=\s*(no|0)\b|maximum-?scale\s*[=:]\s*["'{]?1(\.0+)?(?![\d.])/i.test(line) },
+    { id: 'SCR-1', files: [MARKUP], message: 'scroll-jacking library; keep native scrolling',
+      match: (line) => /(from\s+|require\(\s*|import\s+|src\s*=\s*)["'][^"']*\b(lenis|locomotive-scroll|smooth-scrollbar|fullpage\.js)\b/i.test(line) },
     { id: 'MOT-2', files: [STYLE, MARKUP], message: 'linear easing on UI movement; use the enter (ease-out) or exit (ease-in) easing',
       match: (line) => /(transition|animation)(-timing-function)?\s*:[^;]*\blinear\b/i.test(line) && !/\binfinite\b/.test(line) },
     { id: 'MOT-3', files: [STYLE, MARKUP], message: 'animating layout properties; animate only transform and opacity',

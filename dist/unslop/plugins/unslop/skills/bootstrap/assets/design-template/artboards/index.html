@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="../tokens.css">
 <script src="../tokens.js"></script>
 <style>
+/* PTR-3: no tap delay */
+button,a,summary,input,select,textarea{touch-action:manipulation}
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--color-surface); color: var(--color-text); font-family: var(--font-sans); font-size: var(--type-body-size); line-height: var(--type-body-line); }
@@ -20,7 +22,7 @@
   .meta { color: var(--color-text-secondary); font-size: var(--type-small-size); line-height: var(--type-small-line); }
   nav.boards { display: flex; gap: var(--space-micro-1); overflow-x: auto; margin: var(--space-3) 0 var(--space-2); padding-bottom: var(--space-micro-1); }
   nav.boards a { flex: none; text-decoration: none; color: var(--color-text-secondary); padding: var(--space-1) var(--space-micro-2); border-radius: var(--radius-full); font-weight: var(--weight-medium); font-size: var(--type-small-size); min-height: var(--size-target-min); display: inline-flex; align-items: center; }
-  nav.boards a:hover, nav.boards a[aria-current="true"] { background: var(--color-primary-soft); color: var(--color-text); }
+nav.boards a[aria-current="true"] { background: var(--color-primary-soft); color: var(--color-text); }@media (hover:hover) and (pointer:fine){nav.boards a:hover{ background: var(--color-primary-soft); color: var(--color-text); }}
   .board { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-4) var(--space-3); margin-bottom: var(--space-4); scroll-margin-top: var(--space-2); }
   .board > h2 { font-family: var(--type-h1-family); font-size: var(--type-h2-size); line-height: var(--type-h2-line); margin: 0 0 var(--space-micro-1); }
   .board > p.lead { color: var(--color-text-secondary); margin: 0 0 var(--space-3); }
@@ -78,11 +80,11 @@
   .row { display: flex; flex-wrap: wrap; gap: var(--space-micro-2); align-items: center; margin-bottom: var(--space-micro-2); }
   .btn { min-height: var(--size-control-height); padding: 0 var(--space-2); border-radius: var(--radius-md); border: 1px solid transparent; font-weight: var(--weight-semibold); cursor: pointer; transition: background var(--motion-fast) var(--ease-standard); display: inline-flex; align-items: center; gap: var(--space-1); }
   .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
-  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+.btn-primary.is-hover { background: var(--color-primary-hover); }@media (hover:hover) and (pointer:fine){.btn-primary:hover{ background: var(--color-primary-hover); }}
   .btn-secondary { background: var(--color-surface-raised); color: var(--color-text); border-color: var(--color-border-strong); }
-  .btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-surface); }
+.btn-secondary.is-hover { background: var(--color-surface); }@media (hover:hover) and (pointer:fine){.btn-secondary:hover{ background: var(--color-surface); }}
   .btn-ghost { background: transparent; color: var(--color-primary); }
-  .btn-ghost:hover, .btn-ghost.is-hover { background: var(--color-primary-soft); }
+.btn-ghost.is-hover { background: var(--color-primary-soft); }@media (hover:hover) and (pointer:fine){.btn-ghost:hover{ background: var(--color-primary-soft); }}
   .btn-danger { background: var(--color-danger); color: var(--color-on-danger); }
   .is-focus { outline: var(--size-focus-ring) solid var(--color-focus); outline-offset: 2px; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
