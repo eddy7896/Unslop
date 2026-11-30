@@ -12,7 +12,7 @@ const PLUGIN = 'unslop';
 const MARKETPLACE = 'unslop';
 const PUBLISHER = 'Easyio Technologies';
 const DISPLAY_NAME = 'Unslop';
-const DESCRIPTION = 'Takes a project from idea to a documented, guarded and tested repository through six owner-approved gates. Every task runs in order (decompose, research, evals, code, verify, review, record), solo or with eight specialist agents. Includes engineering and design rules with code scans, a Project Hub, loop limits, force stop and rollback. Hooks block work past the current gate. Merging and deploying stay with you.';
+const DESCRIPTION = 'Takes a project from idea to a documented, guarded and tested repository through six owner-approved gates. Every task runs in order (decompose, research, evals, code, verify, review, record), solo or with eleven specialist agents. Includes engineering and design rules with code scans, a Project Hub, loop limits, force stop and rollback. Hooks block work past the current gate. Merging and deploying stay with you.';
 const REPO = 'https://github.com/eddy7896/Unslop';
 const MAX_DESCRIPTION = 500; // Limit on plugin uploads.
 const MAX_LINES = 500; // Claude Code's recommended SKILL.md limit.
@@ -230,6 +230,24 @@ Say the stop is lifted. Do not restart anything on your own: ask the owner which
 5. Wait for the owner. Remind them that \`/unslop:stop resume\` lifts the stop.
 
 Outside Claude Code, or if hooks are not running, nothing enforces the stop: follow the steps above as instructions and say so. The automatic loop limits are in ${ref('13', '5')}.
+`,
+  },
+  {
+    name: 'stress',
+    hint: '[target, flow or area]',
+    summary: 'stress-test the software and hunt edge cases until it breaks or reaches a safety cap, on local or test environments only',
+    description: 'Stress-test this project and hunt edge cases with the Edge-case Inspector, then have any defects tested in full. Local or owner-named test environments only.',
+    references: ['13', '07', '05'],
+    body: () => `# Stress test
+
+The owner typed this command to find where the software breaks. The argument is the target; with none, ask which part with a question card.
+
+1. **Agree the target and limits first,** with a question card that states them: what will be tested, where it runs (localhost, or a test environment the owner names), the highest load, the time limit and what is stubbed. Start only after the owner approves.
+2. **Refuse** production, third-party services and anything the project does not own, even if asked. If you cannot tell where requests will go, stop and say why.
+3. **Run** the \`unslop:edge-case-inspector\` agent with the approved limits, under its safety rules (${ref('13', '3')}). Without agents, follow the same rules yourself.
+4. **If the verdict is FAIL,** each defect is tested in full: reproduced or ruled out, with the edge cases around it. Give the report to \`unslop:reviewer\` when the hook allows it (it needs a Checker and the Architecture Inspector first); otherwise do that testing yourself and say the Reviewer did not run.
+5. **Report:** verdicts, the load steps with numbers, the breaking point or the cap reached, confirmed defects by severity, tests written and what was **not tested**. One machine's numbers do not predict production capacity.
+6. Offer fixes as plan tasks (\`/unslop:feature\`). Fix nothing in this command.
 `,
   },
   {
@@ -510,7 +528,7 @@ export function verify(out) {
   json(join(plugin, 'hooks', 'hooks.json'));
   for (const f of ['gate-guard.mjs', 'unslop-checkpoint.mjs']) if (!existsSync(join(plugin, 'hooks', f))) problems.push(`hooks/${f} is missing`);
 
-  for (const role of ['decomposer', 'researcher', 'eval-author', 'builder', 'checker', 'fixer', 'reviewer', 'scribe']) {
+  for (const role of ['decomposer', 'researcher', 'eval-author', 'builder', 'checker', 'fixer', 'reviewer', 'scribe', 'ux-inspector', 'architecture-inspector', 'edge-case-inspector']) {
     const file = join(plugin, 'agents', `${role}.md`);
     if (!existsSync(file)) { problems.push(`agent missing: ${role}`); continue; }
     const text = readFileSync(file, 'utf8');

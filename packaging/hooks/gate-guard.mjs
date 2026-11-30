@@ -32,7 +32,7 @@ const SAME_RECENT = 5;
 const RECENT = 20;
 const MAX_CALLS = 250;
 const MAX_FIXES = 2;
-const WRITERS = new Set(['eval-author', 'builder', 'fixer', 'scribe']);
+const WRITERS = new Set(['eval-author', 'builder', 'fixer', 'scribe', 'edge-case-inspector']);
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CHECKPOINT = [join(HERE, 'unslop-checkpoint.mjs'), join(HERE, '..', '..', 'scripts', 'unslop-checkpoint.mjs')].find((p) => existsSync(p));
 const ROLLBACK = /\bunslop-checkpoint\.mjs\b[^;&|]*\brestore\b/;
@@ -114,12 +114,17 @@ function checkTierOrder(input) {
   const lastWrite = Math.max(since.lastIndexOf('builder'), since.lastIndexOf('fixer'));
   const after = (role) => lastWrite >= 0 && since.lastIndexOf(role) > lastWrite;
   const has = (role) => since.includes(role);
+  // Inspectors may also run on their own; once code changed in this task they inspect only what the Checker has run.
+  const inspect = ['Tier 3.4 Inspect', lastWrite >= 0 ? { 'checker (after the last code change)': after('checker') } : {}];
   const STAGES = {
     'eval-author': ['Tier 3.1 Evals', { decomposer: has('decomposer'), researcher: has('researcher') }],
     builder: ['Tier 3.2 Code', { decomposer: has('decomposer'), researcher: has('researcher'), 'eval-author': has('eval-author') }],
     checker: ['Tier 3.3 Verify', { 'builder or fixer': lastWrite >= 0 }],
     fixer: ['A fix', { 'checker (after the last code change)': after('checker') }],
-    reviewer: ['Tier 3.4 Review', { 'checker (after the last code change)': after('checker') }],
+    'ux-inspector': inspect,
+    'architecture-inspector': inspect,
+    'edge-case-inspector': inspect,
+    reviewer: ['Tier 3.4 Review', { 'checker (after the last code change)': after('checker'), 'architecture-inspector (after the last code change)': after('architecture-inspector') }],
     scribe: ['Tier 3.5 Record', { 'checker (after the last code change)': after('checker'), 'reviewer (after the last code change)': after('reviewer') }],
   };
   const role = target.slice(PLUGIN_PREFIX.length);
@@ -176,6 +181,9 @@ const ROLES = {
   scribe: (path) => (path === 'AGENTS.md' || /^(documentation|hub)\//.test(path)) && !/^documentation\/(decisions\/|guardrails\.md|hallucination_checks\.md|bootstrap_state\.json|working_preferences\.json)/.test(path),
   checker: () => false,
   reviewer: () => false,
+  'ux-inspector': () => false,
+  'architecture-inspector': () => false,
+  'edge-case-inspector': (path) => isTest(path),
 };
 
 // Path inside whichever checkout holds the file, so a worktree counts the same as the main checkout.
@@ -203,7 +211,7 @@ function checkRole(role, input) {
   const quiet = bare.replace(/\d*>&\d+/g, '').replace(/\d*>\s*\/dev\/null/g, '');
   if (/\bgit\s+(push|merge|rebase|pull)\b|\bgh\s+pr\b/.test(bare)) deny(`the ${role} role may not push, merge or open pull requests. The Lead does that.`);
   const verb = />|\b(rm|mv|cp|touch|tee|truncate)\b|\bsed\b[^|;&]*\s-i/.test(quiet);
-  if (['checker', 'reviewer'].includes(role) && (verb || /\bgit\s+(add|commit|checkout|switch|stash|restore|clean|reset|apply)\b/.test(bare))) deny(`the ${role} role changes nothing. Report this to the Lead.`);
+  if (['checker', 'reviewer', 'ux-inspector', 'architecture-inspector'].includes(role) && (verb || /\bgit\s+(add|commit|checkout|switch|stash|restore|clean|reset|apply)\b/.test(bare))) deny(`the ${role} role changes nothing. Report this to the Lead.`);
   if (!verb) return;
   for (const token of quiet.split(/[\s;&|<>()]+/).filter((x) => x.includes('/') || /\.[A-Za-z0-9]+$/.test(x))) {
     const path = repoPath(base, token);

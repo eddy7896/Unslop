@@ -313,6 +313,8 @@ test('Tier 3 sub-tiers run in order', () => {
   finish(env, 'checker');
   assert.ok(!denied(spawn(env, 'fixer')));
   assert.ok(denied(spawn(env, 'scribe')), 'record before review');
+  assert.ok(denied(spawn(env, 'reviewer')), 'reviewer before the Architecture Inspector');
+  for (const r of ['architecture-inspector', 'ux-inspector', 'edge-case-inspector']) { assert.ok(!denied(spawn(env, r)), r); finish(env, r); }
   assert.ok(!denied(spawn(env, 'reviewer')));
   finish(env, 'reviewer');
   assert.ok(!denied(spawn(env, 'scribe')));
@@ -325,6 +327,7 @@ test('a fix sends the task back to Verify and Review', () => {
   assert.ok(!denied(spawn(env, 'checker')));
   finish(env, 'checker');
   assert.ok(denied(spawn(env, 'scribe')), 'the review is stale');
+  finish(env, 'architecture-inspector');
   assert.ok(!denied(spawn(env, 'reviewer')));
   finish(env, 'reviewer');
   assert.ok(!denied(spawn(env, 'scribe')));
@@ -334,6 +337,19 @@ test('each new task needs its own Tiers 1 and 2', () => {
   const env = repo();
   finish(env, 'decomposer'); finish(env, 'researcher'); finish(env, 'scribe');
   assert.ok(denied(spawn(env, 'builder')));
+});
+
+test('inspectors run alone, wait for the Checker after code changes, and cannot change source', () => {
+  const env = repo();
+  const inspectors = ['ux-inspector', 'architecture-inspector', 'edge-case-inspector'];
+  for (const r of inspectors) assert.ok(!denied(spawn(env, r)), `${r} on its own`);
+  finish(env, 'builder');
+  for (const r of inspectors) assert.ok(denied(spawn(env, r)), `${r} before the Checker`);
+  const as = (role, path) => denied(roleWrite(env, role, path));
+  for (const r of ['ux-inspector', 'architecture-inspector']) assert.ok(as(r, 'tests/a.test.ts') && as(r, 'src/a.ts'), r);
+  assert.ok(!as('edge-case-inspector', 'tests/stress/orders.test.ts'));
+  assert.ok(as('edge-case-inspector', 'src/a.ts'));
+  assert.ok(as('edge-case-inspector', 'documentation/guardrails.md'));
 });
 
 test('other agents are not held back by tier order', () => {

@@ -9,8 +9,8 @@
       "name": "unslop",
       "displayName": "Unslop",
       "source": "./dist/unslop/plugins/unslop",
-      "description": "Takes a project from idea to a documented, guarded and tested repository through six owner-approved gates. Every task runs in order (decompose, research, evals, code, verify, review, record), solo or with eight specialist agents. Includes engineering and design rules with code scans, a Project Hub, loop limits, force stop and rollback. Hooks block work past the current gate. Merging and deploying stay with you.",
-      "version": "0.22.0",
+      "description": "Takes a project from idea to a documented, guarded and tested repository through six owner-approved gates. Every task runs in order (decompose, research, evals, code, verify, review, record), solo or with eleven specialist agents. Includes engineering and design rules with code scans, a Project Hub, loop limits, force stop and rollback. Hooks block work past the current gate. Merging and deploying stay with you.",
+      "version": "0.23.0",
       "author": {
         "name": "Easyio Technologies"
       }

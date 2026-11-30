@@ -37,13 +37,16 @@ Rules no setting can change:
 | Builder | `unslop:builder` | writes the code for one module | source, not tests, checks or documents |
 | Checker | `unslop:checker` | runs the checks in `AGENTS.md`, reports numbers | nothing |
 | Fixer | `unslop:fixer` | fixes failures from the Checker's output | source, not tests, checks or documents |
-| Reviewer | `unslop:reviewer` | compares the diff with the task, ADRs and guardrails | nothing |
+| Architecture Inspector | `unslop:architecture-inspector` | finds deviations from the architecture, ADRs and guardrails; verdict pass or fail | nothing |
+| UX and UI Inspector | `unslop:ux-inspector` | finds deviations from the design system, UX rules and guardrails; verdict pass or fail | nothing |
+| Edge-case Inspector | `unslop:edge-case-inspector` | hunts edge cases and stress-tests to the breaking point, only on local or owner-named test environments | tests and `evals/` |
+| Reviewer | `unslop:reviewer` | compares the diff with the task, ADRs and guardrails; after a failed inspection, tests in full | nothing |
 | Scribe | `unslop:scribe` | updates status, module docs, glossary and hub | `documentation/` and `hub/`, not ADRs or guardrails |
 
 The Lead writes ADR changes itself, after the user decides. Subagents never talk to the user and never push, merge or open pull requests. In Claude Code a hook enforces these limits.
 
 ## 3. The three tiers
-Every task runs in three tiers, in order: **1 Decompose, 2 Research, 3 Build**. Tier 3 has five sub-tiers: **3.1 Evals, 3.2 Code, 3.3 Verify, 3.4 Review, 3.5 Record**. Tier 1 and 2 outputs are files, so the next tier and any later session start from a record rather than from chat.
+Every task runs in three tiers, in order: **1 Decompose, 2 Research, 3 Build**. Tier 3 has five sub-tiers: **3.1 Evals, 3.2 Code, 3.3 Verify, 3.4 Inspect and review, 3.5 Record**. Tier 1 and 2 outputs are files, so the next tier and any later session start from a record rather than from chat.
 
 In a team task **every stage below is required**. The Lead does not do an agent's stage itself. If an agent cannot run, stop and tell the user (section 5). In Claude Code, hooks refuse to start an agent until the stage before it has finished for this task:
 
@@ -52,7 +55,9 @@ In a team task **every stage below is required**. The Lead does not do an agent'
 | Eval author | Decomposer and Researcher |
 | Builder | Decomposer, Researcher and Eval author |
 | Checker | a Builder or Fixer |
-| Fixer, Reviewer | a Checker after the last code change |
+| Fixer | a Checker after the last code change |
+| Inspectors | a Checker after the last code change (they may also run alone, outside a task) |
+| Reviewer | a Checker and the Architecture Inspector after the last code change |
 | Scribe | a Checker and a Reviewer after the last code change |
 
 Hooks also refuse the pull request unless a Checker and Reviewer ran after the last code change. A fix therefore always goes back through 3.3 and 3.4.
@@ -81,11 +86,17 @@ Solo tasks follow the same tiers and sub-tiers and write the same two files, wit
 10. **Check.** The Checker runs the full set. A pass rests on the command output, never on an agent's opinion.
 11. **Fix.** On failure, the Fixer gets the exact output and changes source only. The Checker runs again. After **two** failed attempts, stop and ask the user (`07`, section 8).
 
-#### 3.4 Review
-12. **Review.** A fresh Reviewer gets the task, the decomposition, the diff and the rules, not the Builder's reasoning. Blocking findings go back to step 11 and count toward the same limit. A Reviewer that could not read the diff has not reviewed: fix its access and run it again.
+#### 3.4 Inspect and review
+**Inspect first.** After the Checker passes, run the Architecture Inspector on every team task, and the UX and UI Inspector when the diff touches a user interface, side by side. Run the Edge-case Inspector when the diff changes behaviour that can be run, or when the owner asks, after the other two. The hook requires only the Architecture Inspector, since it cannot tell what a diff touches; the Lead is responsible for the other two and says in the report which ran and why any did not.
+
+An inspector's **FAIL** means a defect or guardrail breach. The Lead sends every inspector report, unedited, to the Reviewer, who then does **full testing**: the whole check set, each defect reproduced or ruled out with evidence, and the edge cases around it. Confirmed blocking defects go to the Fixer, and the fix goes back through the Checker, the inspectors and the Reviewer. A **NOT INSPECTED** or **NOT TESTED** verdict is unverified, never a pass.
+
+**Stress safety.** Stress and hostile input run only on this machine or a test environment the owner named, with made-up data, load raised in steps and hard caps. Never on production or third-party services. These are instructions to the agent; no hook can tell where a command sends traffic, so keep production credentials out of the environment.
+
+12. **Review.** A fresh Reviewer gets the inspector reports, the task, the decomposition, the diff and the rules, not the Builder's reasoning. Blocking findings go back to step 11 and count toward the same limit. A Reviewer that could not read the diff has not reviewed: fix its access and run it again.
 
 #### 3.5 Record
-13. **Record.** The Scribe updates documents and the hub. The Lead then opens the pull request, or stops first under `step` or `checkpoints`, and reports in the format of `07` section 5, with **Ran** naming the Checker's numbers and the Reviewer's verdict.
+13. **Record.** The Scribe updates documents and the hub. The Lead then opens the pull request, or stops first under `step` or `checkpoints`, and reports in the format of `07` section 5, with **Ran** naming the Checker's numbers, each inspector's verdict and the Reviewer's verdict.
 
 ## 4. What the Lead gives each agent
 Agents start with no memory of the conversation. Every brief names the task ID, the acceptance criteria, the files in scope, the ADRs and guardrails that bind it, and what to return. Agent results are claims: the Lead confirms them against the diff and the Checker's output before reporting them.

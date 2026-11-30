@@ -4,14 +4,15 @@
 
 **A Claude Code plugin that keeps AI-built software from turning into slop.** Unslop takes a project from a rough idea to a documented, guarded and tested repository. You approve each gate, every task follows the same order, and written rules are checked instead of trusted.
 
-Version 0.22.0. Published by Easyio Technologies.
+Version 0.23.0. Published by Easyio Technologies.
 
 > **Status: early release.** Parts of Unslop are covered by automated tests, but the whole workflow has not yet been run end to end on a new project. Try it on a small, low-risk project first.
 
 ## What it does
 - **Six approval gates.** Interview, architecture, documents, Project Hub, checks, then an enforced git workflow. Hooks block work past the current gate until you approve it.
 - **Click, don't type.** Questions and decisions arrive as cards with four options and a recommendation, plus "Other" for your own answer.
-- **Ordered tasks.** Each task is decomposed and researched, then built in order: evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat.
+- **Ordered tasks.** Each task is decomposed and researched, then built in order: evals, code, verify, review, record. Work solo or with eleven specialist agents, and choose how much control you keep and how much appears in chat.
+- **Inspectors.** Architecture, UX and UI, and edge-case inspectors look for deviations, guardrail breaches and breaking points. When one finds a defect, the Reviewer tests it in full.
 - **60 engineering rules** for AI-written code (backend, API, code, UI, security, CI), with a scanner for common violations. A confirmed violation blocks the merge.
 - **A design system** for products with a user interface: design tokens, typography, logo concepts, components, 78 design rules, a token check, a code scan and boards you approve.
 - **A Project Hub.** One web page, light or dark, showing progress, schedule, your reviews, screens, design boards, system diagrams, git and a glossary.
@@ -93,6 +94,7 @@ Pick a checkpoint and run `/unslop:rollback` with it. You see a preview, and not
 | `/unslop:status` | show where the project stands, what is next and what is blocked |
 | `/unslop:check [strict]` | run the project checks and report exact numbers |
 | `/unslop:audit [path or area]` | report rule violations; changes nothing |
+| `/unslop:stress [target]` | stress-test and hunt edge cases on local or named test environments, within limits you approve |
 | `/unslop:rules [area or rule ID]` | adopt, adjust or show the project's engineering rules |
 | `/unslop:design [direction, update, check, scan or refresh]` | create, change or check the design system |
 | `/unslop:decision <what was decided>` | record a decision, replacing an older one if it changed |
@@ -105,7 +107,7 @@ Pick a checkpoint and run `/unslop:rollback` with it. You see a preview, and not
 | `/unslop:rollback <target>` | restore a checkpoint or undo a task's commits, after a preview and your approval |
 
 ## Agents
-In team mode the main session leads these agents: **Decomposer**, **Researcher**, **Eval author**, **Builder** (each in its own git worktree), **Checker**, **Fixer**, **Reviewer** and **Scribe**. Each has limited tools and a defined job. Merging and deploying stay with you.
+In team mode the main session leads these agents: **Decomposer**, **Researcher**, **Eval author**, **Builder** (each in its own git worktree), **Checker**, **Fixer**, **Architecture Inspector**, **UX and UI Inspector**, **Edge-case Inspector**, **Reviewer** and **Scribe**. Each has limited tools and a defined job. Merging and deploying stay with you.
 
 ## What the plugin runs, reads and connects to
 Read this before installing.
@@ -119,6 +121,8 @@ Read this before installing.
 Details are in the [privacy policy](https://github.com/eddy7896/Unslop/blob/HEAD/PRIVACY.md).
 
 ## Limits
+- The stress rules (local or owner-named test environments only, made-up data, capped load) are instructions to Claude; no hook can tell where a command sends traffic. Keep production credentials out of the environment you test.
+- The guard requires the Architecture Inspector before a team review. Running the UX and edge-case inspectors is the lead session's responsibility.
 - Control level and chat detail are instructions to Claude; hooks do not enforce them. In solo mode, the order of task stages is not enforced by hooks either.
 - The hooks guard against mistakes. They are not a security sandbox, so keep Claude Code's permissions and your code host's branch protection on.
 - The scans match patterns. They can miss violations and can flag correct code, so confirm each finding.
