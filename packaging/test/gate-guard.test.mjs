@@ -320,3 +320,99 @@ test('tier agents can write only their own file', () => {
   for (const p of [r, 'src/a.ts', 'documentation/a.md']) assert.ok(denied(roleWrite(env, 'decomposer', p)), p);
   for (const p of [d, 'src/a.ts', 'evals/a.mjs']) assert.ok(denied(roleWrite(env, 'researcher', p)), p);
 });
+
+test('the owner force stop refuses every Unslop agent action until resumed', () => {
+  const env = repo();
+  const read = () => asRole(env, 'checker', 'Read', { file_path: join(env.root, 'a.txt') });
+  assert.ok(!denied(read()));
+  say(env, '/unslop:stop the checker is looping');
+  const r = read();
+  assert.ok(denied(r));
+  assert.match(r.permissionDecisionReason, /force-stopped.*the checker is looping/);
+  assert.ok(denied(spawn(env, 'decomposer')), 'no new Unslop agent');
+  assert.ok(!denied(run(env, 'pre', { tool_name: 'Agent', tool_input: { subagent_type: 'Explore', prompt: 'x' } })), 'other agents untouched');
+  assert.ok(!denied(bash(env, 'git status')), 'the Lead can still take stock');
+  say(env, 'what happened?');
+  assert.ok(denied(read()), 'an ordinary message does not lift the stop');
+  say(env, '/unslop:stop resume');
+  assert.ok(!denied(read()));
+  assert.ok(!denied(spawn(env, 'decomposer')));
+});
+
+test('a stop command from another plugin or mid-sentence does nothing', () => {
+  const env = repo();
+  say(env, '/stop');
+  say(env, 'please do not /unslop:stop yet');
+  assert.ok(!denied(spawn(env, 'decomposer')));
+});
+
+test('an agent repeating the same call is stopped as a loop', () => {
+  const env = repo();
+  const same = () => asRole(env, 'checker', 'Bash', { command: 'npm test' });
+  assert.ok(!denied(same()));
+  assert.ok(!denied(same()));
+  const r = same();
+  assert.ok(denied(r));
+  assert.match(r.permissionDecisionReason, /loop detected/);
+  assert.ok(!denied(asRole(env, 'builder', 'Bash', { command: 'npm test' })), 'another agent has its own count');
+});
+
+test('a call repeated often among others is a loop; a finished agent starts afresh', () => {
+  const env = repo();
+  const call = (c) => asRole(env, 'checker', 'Bash', { command: c });
+  let last;
+  for (let i = 0; i < 5; i++) { assert.ok(!denied(call(`ls ${i}`))); last = call('npm test'); }
+  assert.ok(denied(last));
+  finish(env, 'checker');
+  assert.ok(!denied(call('npm test')));
+});
+
+test('a third fix needs the owner', () => {
+  const env = repo();
+  for (const r of ['decomposer', 'researcher', 'eval-author', 'builder', 'checker', 'fixer', 'checker', 'fixer', 'checker']) finish(env, r);
+  const r = spawn(env, 'fixer');
+  assert.ok(denied(r));
+  assert.match(r.permissionDecisionReason, /2 fix attempts/);
+  say(env, 'proceed');
+  assert.ok(!denied(spawn(env, 'fixer')));
+});
+
+function gitRepo() {
+  const env = setup(null);
+  const g = (...args) => spawnSync('git', args, { cwd: env.root, encoding: 'utf8' }).stdout.trim();
+  g('init', '-q');
+  writeFileSync(join(env.root, '.gitignore'), '.data/\n'); // the hook's own data folder, outside the project in real use
+  writeFileSync(join(env.root, 'a.txt'), 'one\n');
+  g('add', '-A');
+  g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base');
+  return { ...env, labels: () => g('for-each-ref', '--format=%(subject)', 'refs/unslop/checkpoints/').split('\n').filter(Boolean) };
+}
+
+test('checkpoints are saved before writing agents start and after agents finish', () => {
+  const env = gitRepo();
+  for (const r of ['decomposer', 'researcher', 'eval-author']) finish(env, r);
+  assert.deepEqual(env.labels(), ['after decomposer'], 'unchanged files are not saved again');
+  writeFileSync(join(env.root, 'a.txt'), 'two\n');
+  assert.ok(!denied(spawn(env, 'builder')));
+  writeFileSync(join(env.root, 'a.txt'), 'three\n');
+  finish(env, 'builder');
+  assert.deepEqual(env.labels().sort(), ['after builder', 'after decomposer', 'before builder']);
+  assert.ok(!denied(spawn(env, 'checker')));
+  assert.equal(env.labels().length, 3, 'read-only agents get no "before" checkpoint');
+});
+
+test('only the owner can roll back', () => {
+  const env = gitRepo();
+  const restore = 'node tools/unslop-checkpoint.mjs restore 20261130-101010-000';
+  assert.ok(denied(bash(env, restore)), 'needs approval');
+  assert.ok(!denied(bash(env, 'node tools/unslop-checkpoint.mjs list')));
+  assert.ok(!denied(bash(env, 'git revert --no-edit HEAD')), 'ordinary git is untouched outside an Unslop project');
+  say(env, 'proceed');
+  assert.ok(!denied(bash(env, restore)));
+  assert.ok(denied(asRole(env, 'fixer', 'Bash', { command: restore })), 'agents never roll back');
+  assert.ok(denied(asRole(env, 'fixer', 'Bash', { command: 'git reset --hard HEAD~1' })));
+  const project = setup(6);
+  assert.ok(denied(bash(project, 'git revert --no-edit HEAD')), 'in an Unslop project a revert needs approval');
+  say(project, 'proceed');
+  assert.ok(!denied(bash(project, 'git revert --no-edit HEAD')));
+});

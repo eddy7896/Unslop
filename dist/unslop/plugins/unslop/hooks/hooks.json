@@ -1,5 +1,5 @@
 {
-  "description": "Enforces the bootstrap gates. Inactive unless documentation/bootstrap_state.json exists and the bootstrap is unfinished.",
+  "description": "Enforces the bootstrap gates (only while a bootstrap is unfinished), agent roles and tier order, loop limits for this plugin's agents, and the owner's force stop (/unslop:stop).",
   "hooks": {
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/gate-guard.mjs\" prompt" }] }
@@ -9,7 +9,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task",
+        "matcher": "*",
         "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/gate-guard.mjs\" pre" }]
       }
     ]

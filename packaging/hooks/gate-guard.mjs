@@ -1,19 +1,41 @@
 #!/usr/bin/env node
 // Enforces the bootstrap gates (00, section 4; 08, section 9) as Claude Code hooks. Zero dependencies.
-//   gate-guard.mjs prompt   UserPromptSubmit: notes whether the owner's latest message approves a gate.
+//   gate-guard.mjs prompt   UserPromptSubmit: notes whether the owner's latest message approves a gate,
+//                           and turns the force stop (/unslop:stop) on or off.
 //   gate-guard.mjs stop     SubagentStop: records which of this plugin's agents finished.
-//   gate-guard.mjs pre      PreToolUse: denies writes and commands the current phase does not allow.
+//   gate-guard.mjs pre      PreToolUse: denies writes and commands the current phase does not allow,
+//                           every action of this plugin's agents while the force stop is on,
+//                           and an agent's calls once it repeats itself (13-multi-agent-mode.md, section 5).
+// Checkpoints: before a writing agent starts and after any of this plugin's agents finishes, the files are
+// snapshotted with unslop-checkpoint.mjs so the owner can /unslop:recall and /unslop:rollback. A restore or
+// a git revert needs the owner's approval in their latest message, and this plugin's agents may never roll back.
 // Gate rules do nothing in a project without documentation/bootstrap_state.json, or once the bootstrap is complete.
 // Role rules apply whenever one of this plugin's agents is acting (13-multi-agent-mode.md, section 2).
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const STATE = 'documentation/bootstrap_state.json';
 const PREFS = 'documentation/working_preferences.json';
 const PLUGIN_PREFIX = 'unslop:';
 const GATES = ['1', '2', '3', '3b', '4', '5'];
 const PHASES = ['0', '1', '2', '2b', '3', '4', 'complete'];
+const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Bash', 'Agent', 'Task']);
+// Loop limits for this plugin's agents: the same call this many times in a row, the same call this many
+// times among the recent calls, and the most calls one agent may make before it must report back.
+const SAME_IN_A_ROW = 3;
+const SAME_RECENT = 5;
+const RECENT = 20;
+const MAX_CALLS = 250;
+const MAX_FIXES = 2;
+const WRITERS = new Set(['eval-author', 'builder', 'fixer', 'scribe']);
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CHECKPOINT = [join(HERE, 'unslop-checkpoint.mjs'), join(HERE, '..', '..', 'scripts', 'unslop-checkpoint.mjs')].find((p) => existsSync(p));
+const ROLLBACK = /\bunslop-checkpoint\.mjs\b[^;&|]*\brestore\b/;
+const REVERT = /\bgit\s+(revert|reset\s+--hard)\b/;
 const LOCKFILES = new Set(['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pubspec.lock', 'Cargo.lock', 'go.sum', 'poetry.lock']);
 
 const deny = (reason) => {
@@ -28,6 +50,58 @@ function dataFile(prefix, sessionId) {
 }
 const approvalFile = (sessionId) => dataFile('gate-approval', sessionId);
 const ledgerFile = (sessionId) => dataFile('team-ledger', sessionId);
+const haltFile = (sessionId) => dataFile('halt', sessionId);
+const callsFile = (input) => dataFile('calls', `${input.session_id}-${input.agent_id || input.agent_type}`);
+
+// The owner's force stop: "/unslop:stop [reason]" turns it on, "/unslop:stop resume" (or clear, off) turns it off.
+function readStopCommand(prompt) {
+  const m = String(prompt || '').trim().match(/^\/unslop:stop\b\s*(.*)$/is);
+  if (!m) return null;
+  const rest = m[1].trim();
+  return /^(resume|clear|off)\b/i.test(rest) ? { on: false } : { on: true, reason: rest };
+}
+
+function checkHalt(input, agent) {
+  const file = haltFile(input.session_id);
+  if (!existsSync(file)) return;
+  const reason = readFileSync(file, 'utf8').trim();
+  const why = reason ? ` (${reason})` : '';
+  if (agent) deny(`the owner force-stopped all agents${why}. Do nothing more: end now and report what you finished, what is half done, and the files you touched.`);
+  const target = String(input.tool_input?.subagent_type || '');
+  if ((input.tool_name === 'Agent' || input.tool_name === 'Task') && target.startsWith(PLUGIN_PREFIX)) deny(`the owner force-stopped all agents${why}. Start no agents until the owner runs /unslop:stop resume.`);
+}
+
+// Snapshot the files so the owner can roll back. Never blocks: a failed checkpoint is skipped.
+function checkpoint(cwd, label) {
+  if (!CHECKPOINT) return;
+  spawnSync(process.execPath, [CHECKPOINT, 'save', label, '--quiet'], { cwd, stdio: 'ignore', timeout: 20000 });
+}
+
+// Rolling back is the owner's call: this plugin's agents never do it, and the Lead needs the owner's approval.
+function checkRollback(input, ours, root) {
+  if (input.tool_name !== 'Bash') return;
+  const command = String(input.tool_input?.command || '');
+  const restore = ROLLBACK.test(command);
+  const revert = REVERT.test(command.replace(/'[^']*'|"[^"]*"/g, "''"));
+  if (!restore && !revert) return;
+  if (ours) deny('agents may not roll back, revert or hard-reset. Report to the Lead; only the owner decides a rollback (/unslop:rollback).');
+  if (revert && !existsSync(join(root, STATE))) return; // Not an Unslop project: leave ordinary git alone.
+  if (!existsSync(approvalFile(input.session_id))) deny('a rollback changes files back and needs the owner\'s approval. Show the preview, then wait for the owner to reply "proceed" (/unslop:rollback).');
+}
+
+// An agent that repeats the same call, or keeps going far past a normal task, is stopped and must report back.
+function checkLoop(input) {
+  const file = callsFile(input);
+  const key = createHash('sha1').update(`${input.tool_name}\0${JSON.stringify(input.tool_input || {})}`).digest('hex').slice(0, 16);
+  const calls = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
+  calls.push(key);
+  writeFileSync(file, `${calls.slice(-MAX_CALLS - 1).join('\n')}\n`);
+  const row = calls.slice(-SAME_IN_A_ROW);
+  const how = `Stop retrying. Report to the Lead what you tried, the exact error or output, and what you think blocks you (13, section 5).`;
+  if (row.length === SAME_IN_A_ROW && row.every((k) => k === key)) deny(`loop detected: this is the same ${input.tool_name} call ${SAME_IN_A_ROW} times in a row. ${how}`);
+  if (calls.slice(-RECENT).filter((k) => k === key).length >= SAME_RECENT) deny(`loop detected: this ${input.tool_name} call repeated ${SAME_RECENT} times in your last ${RECENT} calls. ${how}`);
+  if (calls.length > MAX_CALLS) deny(`this agent has made more than ${MAX_CALLS} calls, which is far past a normal task. ${how}`);
+}
 
 // Each stage of a team task needs the one before it (13, section 3). A Scribe marks the end of the previous task.
 function checkTierOrder(input) {
@@ -47,8 +121,11 @@ function checkTierOrder(input) {
     reviewer: ['Tier 3.4 Review', { 'checker (after the last code change)': after('checker') }],
     scribe: ['Tier 3.5 Record', { 'checker (after the last code change)': after('checker'), 'reviewer (after the last code change)': after('reviewer') }],
   };
-  const stage = STAGES[target.slice(PLUGIN_PREFIX.length)];
+  const role = target.slice(PLUGIN_PREFIX.length);
+  const stage = STAGES[role];
   if (!stage) return;
+  const fixes = since.filter((r) => r === 'fixer').length;
+  if (role === 'fixer' && fixes >= MAX_FIXES && !existsSync(approvalFile(input.session_id))) deny(`${fixes} fix attempts have not made the checks pass. Stop and ask the owner; a third fix needs their "proceed" in their latest message (13, section 3).`);
   const missing = Object.entries(stage[1]).filter(([, done]) => !done).map(([name]) => name);
   if (missing.length) deny(`${stage[0]} cannot start until ${missing.join(' and ')} finished for this task (13, section 3).`);
 }
@@ -214,9 +291,18 @@ function checkBash(command, n, root, base) {
 
 function pre(input) {
   const agent = String(input.agent_type || '');
-  if (agent.startsWith(PLUGIN_PREFIX)) checkRole(agent.slice(PLUGIN_PREFIX.length), input);
+  const ours = agent.startsWith(PLUGIN_PREFIX);
+  checkHalt(input, ours);
+  if (ours) checkLoop(input);
+  if (!WRITE_TOOLS.has(input.tool_name)) return;
+  checkRollback(input, ours, process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
+  if (ours) checkRole(agent.slice(PLUGIN_PREFIX.length), input);
   else if (input.tool_name === 'Bash') checkPullRequest(input);
-  if (input.tool_name === 'Agent' || input.tool_name === 'Task') checkTierOrder(input);
+  if (input.tool_name === 'Agent' || input.tool_name === 'Task') {
+    checkTierOrder(input);
+    const target = String(input.tool_input?.subagent_type || '');
+    if (target.startsWith(PLUGIN_PREFIX) && WRITERS.has(target.slice(PLUGIN_PREFIX.length))) checkpoint(input.cwd || process.cwd(), `before ${target.slice(PLUGIN_PREFIX.length)}`);
+  }
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   const stateExists = existsSync(join(root, STATE));
   const tool = input.tool_name;
@@ -251,6 +337,9 @@ function main() {
   try {
     input = JSON.parse(readFileSync(0, 'utf8'));
     if (mode === 'prompt') {
+      const stop = readStopCommand(input.prompt);
+      if (stop?.on) writeFileSync(haltFile(input.session_id), `${stop.reason.slice(0, 200)}\n`);
+      else if (stop) rmSync(haltFile(input.session_id), { force: true });
       const marker = approvalFile(input.session_id);
       if (isApproval(input.prompt)) writeFileSync(marker, new Date().toISOString());
       else rmSync(marker, { force: true });
@@ -258,7 +347,11 @@ function main() {
     }
     if (mode === 'stop') {
       const agent = String(input.agent_type || '');
-      if (agent.startsWith(PLUGIN_PREFIX)) appendFileSync(ledgerFile(input.session_id), `${agent.slice(PLUGIN_PREFIX.length)}\n`);
+      if (agent.startsWith(PLUGIN_PREFIX)) {
+        appendFileSync(ledgerFile(input.session_id), `${agent.slice(PLUGIN_PREFIX.length)}\n`);
+        rmSync(callsFile(input), { force: true });
+        checkpoint(input.cwd || process.cwd(), `after ${agent.slice(PLUGIN_PREFIX.length)}`);
+      }
       return;
     }
     pre(input);

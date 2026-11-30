@@ -177,7 +177,7 @@ The gate or phase is the argument below; without one, use the latest passed gate
     summary: 'adopt, tailor or show the project\'s unslop rules for AI-written code',
     description: 'Adopt, tailor or show the project\'s unslop rules (engineering rules for AI-written code) in documentation/code_rules.md.',
     references: ['14', '03'],
-    scripts: true,
+    scripts: ['unslop-scan'],
     body: () => `# Unslop rules for this project
 
 The rule catalogue is ${ref('14')}. The project's copy is \`documentation/code_rules.md\`.
@@ -201,12 +201,123 @@ End by listing what you changed and any owner decisions waiting.
 `,
   },
   {
+    name: 'stop',
+    hint: '[reason] | resume',
+    summary: 'force-stop every Unslop agent that is stuck or looping, then report what is half done; `resume` lifts it',
+    description: 'Force-stop all Unslop agents (for example when one is stuck in a loop), take stock of half-done work and wait for the owner. "resume" lifts the stop.',
+    references: ['13', '07'],
+    body: () => `# Force stop
+
+The owner typed this command. In Claude Code the plugin's hook has already acted on it when you read this:
+- **\`/unslop:stop [reason]\`**: every action of every Unslop agent is now refused, and no new Unslop agent can start.
+- **\`/unslop:stop resume\`** (or \`clear\`, \`off\`): the stop is lifted.
+
+## If the argument is \`resume\`, \`clear\` or \`off\`
+Say the stop is lifted. Do not restart anything on your own: ask the owner which task to continue, and start it again from its last finished stage (${ref('13', '3')}).
+
+## Otherwise: stop everything
+1. **Start nothing.** Launch no agents, run no checks, change no files, and do not retry what was stuck.
+2. **End running agents.** If you have a tool that stops a background agent or task, use it on every Unslop agent still running. Agents you cannot stop end at their next action, because the hook refuses it.
+3. **Take stock, reading only:** \`git status\`, \`git worktree list\` and \`git stash list\`. For each agent that was running or stopped, say what it was doing and, if it was looping, the call it kept repeating and the error it got.
+4. **Report** in under 15 lines, leading with the result as ${ref('07', '5')} asks:
+   - **Stopped:** each agent and its task stage.
+   - **Half done:** uncommitted changes and worktrees, by file. Do not discard, reset or delete them; that is the owner's call.
+   - **Likely cause:** what blocked the loop, quoting the exact output. Say "unverified" if you are not sure.
+   - **Options:** resume from the last finished stage, hand the task to solo mode, change the task, or roll back to the checkpoint taken before the stuck agent started (\`/unslop:rollback\`). Recommend one.
+   - **Not verified:** anything you could not check, such as an agent you could not confirm has ended.
+5. Wait for the owner. Remind them that \`/unslop:stop resume\` lifts the stop.
+
+Outside Claude Code, or if hooks are not running, nothing enforces the stop: follow the steps above as instructions and say so. The automatic loop limits are in ${ref('13', '5')}.
+`,
+  },
+  {
+    name: 'recall',
+    hint: '[checkpoint | task ID | file]',
+    summary: 'show the checkpoints, commits and agent stages behind the work, and what changed since each; changes nothing',
+    description: 'Recall what happened: checkpoints taken around each agent, commits, task stages and what changed since. Read-only; pairs with rollback.',
+    references: ['07', '13'],
+    scripts: ['unslop-checkpoint'],
+    body: () => `# Recall
+
+Change nothing. This command reads and reports, so the owner can see what happened and choose where to go back to.
+
+The checkpoint tool is \`node "\${CLAUDE_SKILL_DIR}/scripts/unslop-checkpoint.mjs"\`, run from the project root. In Claude Code the plugin's hook saves a checkpoint of every file git can see (untracked files included, ignored files never) before each writing agent starts and after any Unslop agent finishes. Checkpoints live under \`refs/unslop/checkpoints/\`, outside every branch, and are never pushed. The newest 50 are kept.
+
+## With no argument: the timeline
+1. \`list\` the checkpoints. Show the newest 15 as a table: id, time, label (such as "before builder" or "after checker").
+2. \`git log --oneline -15\` on the current branch, and open pull requests with the host CLI (say "unverified" if it fails).
+3. The current task and its stage: the plan's task marked doing, and its \`documentation/task_runs/<ID>/\` files if they exist.
+4. For the newest three checkpoints, run \`diff <id>\` and give the number of files changed since each.
+
+## With a checkpoint id (or \`latest\`)
+Run \`diff <id>\` and list each file added, deleted or changed since then. To show one file as it was, use \`git show <commit>:<path>\` with the commit from \`list --json\`. Summarise large differences instead of pasting them.
+
+## With a task ID
+Show the task's plan entry and status, its commits (\`git log --oneline --grep <ID>\`), its pull request, its \`task_runs\` files, and the checkpoints taken while it ran (by time).
+
+## With a file path
+Show its \`git log --oneline -10 -- <path>\`, and the checkpoints whose version differs from the file now (\`diff <id>\` lists it).
+
+## Finish
+- Name anything you could not read instead of guessing (${ref('07', '1')}).
+- Builders working in separate worktrees (${ref('13', '3')}) are not in the main checkout's checkpoints; list them with \`git worktree list\`.
+- End with how to go back: \`/unslop:rollback <checkpoint id>\` for files, or \`/unslop:rollback <task ID or commit>\` for commits.
+`,
+  },
+  {
+    name: 'rollback',
+    hint: '<checkpoint | before <agent> | task ID | commit>',
+    summary: 'put files or commits back to an earlier point after showing exactly what changes; needs the owner\'s "proceed"',
+    description: 'Roll back to a checkpoint, to before an agent ran, or undo a task\'s commits, after a preview and the owner\'s approval. The rollback can itself be undone.',
+    references: ['06', '07', '08', '13'],
+    scripts: ['unslop-checkpoint'],
+    body: () => `# Roll back
+
+The owner typed this command to undo work. Nothing changes until they approve the preview. In Claude Code the plugin's hook refuses a restore or a revert until the owner's latest message says "proceed", and never lets an Unslop agent roll back.
+
+The checkpoint tool is \`node "\${CLAUDE_SKILL_DIR}/scripts/unslop-checkpoint.mjs"\`, run from the project root (see \`/unslop:recall\`).
+
+## 1. Find the target
+The argument is one of:
+- **a checkpoint id** (or \`latest\`): the files as they were then;
+- **\`before <agent>\`**, such as \`before builder\`: the newest checkpoint with that label in \`list\`;
+- **a task ID**: that task's commits (\`git log --oneline --grep <ID>\`) and its uncommitted work;
+- **a commit**: that commit only.
+
+With no argument, show the newest 10 checkpoints and the last 10 commits and ask which. If any Unslop agent is still running, ask the owner to run \`/unslop:stop\` first, because a running agent would keep changing files.
+
+## 2. Choose the safe way back
+- **Files not yet committed:** \`restore <id> [paths...]\` puts them back as they were at the checkpoint. It saves a checkpoint of the current files first, so the rollback can be undone. HEAD, branches, the index and ignored files (such as \`.env\`) are left alone.
+- **Commits:** undo them with \`git revert --no-edit\`, newest first, which adds new commits and keeps history. Commits already on a shared or protected branch are reverted on a new branch and merged by pull request, as ${ref('06')} requires.
+- **Never:** \`git reset --hard\`, \`git push --force\`, \`git clean\`, deleting branches, worktrees or stashes, or touching ignored files. If the only way back needs one of these, stop and tell the owner why.
+
+## 3. Preview and wait
+Show, in under 15 lines:
+- the target, and the way back you chose;
+- every file that will be added, deleted or changed (\`diff <id>\`), or every commit that will be reverted, with its subject;
+- what will be lost: nothing, because a safety checkpoint is saved first, or say exactly what if that is not so;
+- what happens to the task in the plan.
+
+Then ask the owner to reply **proceed**. Any other reply means do nothing.
+
+## 4. Roll back
+Run the restore or the reverts. If a revert conflicts, run \`git revert --abort\`, change nothing else, and report the conflicting files.
+
+## 5. Afterwards
+1. Run the project checks from \`AGENTS.md\` and report the exact results.
+2. Set the task's status in the plan (${ref('08')}) back to \`todo\` or \`doing\`, with a line saying what was rolled back, when and why. If the rollback means a decision changed, offer \`/unslop:decision\`.
+3. Report: what was rolled back, the safety checkpoint id (\`/unslop:rollback <id>\` undoes this rollback), the check results, the files or worktrees you did not touch, and **Not verified** (${ref('07', '5')}).
+
+Builders' separate worktrees (${ref('13', '3')}) are not covered by checkpoints; removing one is the owner's call. Outside Claude Code nothing enforces the approval: follow these steps as instructions and say so.
+`,
+  },
+  {
     name: 'audit',
     hint: '[path or area]',
     summary: 'check code against the unslop rules and report violations; changes nothing',
     description: 'Audit code against the unslop rules (engineering rules for AI-written code) and report violations with file, line and rule ID. Read-only.',
     references: ['14', '07'],
-    scripts: true,
+    scripts: ['unslop-scan'],
     body: () => `# Unslop audit
 
 Change nothing. This command reads, runs the scan and reports.
@@ -254,9 +365,10 @@ function build(out) {
   }, null, 2) + '\n');
   cpSync(join(KIT, 'packaging', 'logo.png'), join(plugin, 'logo.png'));
 
-  writeFileSync(join(plugin, 'README.md'), `# unslop\n\nGenerated from the project bootstrap kit, version ${v}. Do not edit this folder; change the kit and rebuild.\n\n${DESCRIPTION}\n\n## Commands\n\n- \`/unslop:bootstrap [idea]\`: start or resume a project through the six approval gates.\n- \`/unslop:task <ID>\`: work on one plan task under the operating protocol.\n- \`/unslop:hub-refresh\`: bring the Project Hub up to date.\n${EXTRA.map((s) => `- \`/unslop:${s.name}${s.hint ? ` ${s.hint}` : ''}\`: ${s.summary}.\n`).join('')}\n## The six gates\n\n1. Project Brief confirmed\n2. Architecture approved\n3. Documents reviewed\n3b. Project Hub live\n4. Checks green\n5. Git workflow enforced\n\n## How a task runs\n\n| Stage | Agent | Output |\n|---|---|---|\n| 1 Decompose | Decomposer | sub-problems, file ownership, order, unknowns |\n| 2 Research | Researcher | each unknown answered with evidence |\n| 3.1 Evals | Eval author | tests shown failing before the code exists |\n| 3.2 Code | Builders | one module each, in separate worktrees |\n| 3.3 Verify | Checker, Fixer | full checks; at most two fix attempts, then ask |\n| 3.4 Review | Reviewer | diff compared with the task, ADRs and guardrails |\n| 3.5 Record | Scribe | status, documents and Project Hub updated |\n\nThe first time, the agent asks three things: solo or team, how much control you keep (each stage, checkpoints or autonomous), and how much it writes in chat.\n\n## Requirements and limits\n\n- Hooks need \`node\` on the machine and a Claude Code surface that runs plugin hooks.\n- Control and chat-detail settings are followed as instructions; hooks do not enforce them.\n- Solo tasks follow the stage order as instructions only.\n- This kit has not yet been run end to end on a fresh project. Pilot it on a small, low-risk one first.\n`);
+  writeFileSync(join(plugin, 'README.md'), `# unslop\n\nGenerated from the project bootstrap kit, version ${v}. Do not edit this folder; change the kit and rebuild.\n\n${DESCRIPTION}\n\n## Commands\n\n- \`/unslop:bootstrap [idea]\`: start or resume a project through the six approval gates.\n- \`/unslop:task <ID>\`: work on one plan task under the operating protocol.\n- \`/unslop:hub-refresh\`: bring the Project Hub up to date.\n${EXTRA.map((s) => `- \`/unslop:${s.name}${s.hint ? ` ${s.hint}` : ''}\`: ${s.summary}.\n`).join('')}\n## The six gates\n\n1. Project Brief confirmed\n2. Architecture approved\n3. Documents reviewed\n3b. Project Hub live\n4. Checks green\n5. Git workflow enforced\n\n## How a task runs\n\n| Stage | Agent | Output |\n|---|---|---|\n| 1 Decompose | Decomposer | sub-problems, file ownership, order, unknowns |\n| 2 Research | Researcher | each unknown answered with evidence |\n| 3.1 Evals | Eval author | tests shown failing before the code exists |\n| 3.2 Code | Builders | one module each, in separate worktrees |\n| 3.3 Verify | Checker, Fixer | full checks; at most two fix attempts, then ask (hook-enforced) |\n| 3.4 Review | Reviewer | diff compared with the task, ADRs and guardrails |\n| 3.5 Record | Scribe | status, documents and Project Hub updated |\n\nThe first time, the agent asks three things: solo or team, how much control you keep (each stage, checkpoints or autonomous), and how much it writes in chat.\n\n## Requirements and limits\n\n- Hooks need \`node\` on the machine and a Claude Code surface that runs plugin hooks.\n- Control and chat-detail settings are followed as instructions; hooks do not enforce them.\n- Solo tasks follow the stage order as instructions only.\n- An agent that repeats the same call or runs far too long is stopped and told to report; \`/unslop:stop\` stops them all.\n- Checkpoints are saved around every agent; \`/unslop:recall\` shows them and \`/unslop:rollback\` goes back to one after your \"proceed\". They cover the main checkout, not Builder worktrees.\n- This kit has not yet been run end to end on a fresh project. Pilot it on a small, low-risk one first.\n`);
 
   cpSync(join(KIT, 'packaging', 'hooks'), join(plugin, 'hooks'), { recursive: true });
+  cpSync(join(KIT, 'scripts', 'unslop-checkpoint.mjs'), join(plugin, 'hooks', 'unslop-checkpoint.mjs'));
   cpSync(join(KIT, 'packaging', 'agents'), join(plugin, 'agents'), { recursive: true });
 
   const master = read('00-master-system-prompt.md').replace(/\]\((\d\d-[^)]+)\)/g, '](references/$1)').replace('](hub-template/index.html)', '](assets/hub-template/index.html)');
@@ -317,10 +429,10 @@ function build(out) {
       body: s.body(),
       references: s.references,
     });
-    if (s.scripts) {
+    for (const name of s.scripts || []) {
       mkdirSync(join(dir, 'scripts', 'test'), { recursive: true });
-      cpSync(join(KIT, 'scripts', 'unslop-scan.mjs'), join(dir, 'scripts', 'unslop-scan.mjs'));
-      cpSync(join(KIT, 'scripts', 'test', 'unslop-scan.test.mjs'), join(dir, 'scripts', 'test', 'unslop-scan.test.mjs'));
+      cpSync(join(KIT, 'scripts', `${name}.mjs`), join(dir, 'scripts', `${name}.mjs`));
+      cpSync(join(KIT, 'scripts', 'test', `${name}.test.mjs`), join(dir, 'scripts', 'test', `${name}.test.mjs`));
     }
   }
 }
@@ -346,7 +458,7 @@ export function verify(out) {
   if ((manifest.description || '').length > MAX_DESCRIPTION) problems.push(`plugin description is over ${MAX_DESCRIPTION} characters`);
 
   json(join(plugin, 'hooks', 'hooks.json'));
-  if (!existsSync(join(plugin, 'hooks', 'gate-guard.mjs'))) problems.push('hooks/gate-guard.mjs is missing');
+  for (const f of ['gate-guard.mjs', 'unslop-checkpoint.mjs']) if (!existsSync(join(plugin, 'hooks', f))) problems.push(`hooks/${f} is missing`);
 
   for (const role of ['decomposer', 'researcher', 'eval-author', 'builder', 'checker', 'fixer', 'reviewer', 'scribe']) {
     const file = join(plugin, 'agents', `${role}.md`);

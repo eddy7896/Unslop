@@ -93,6 +93,19 @@ Agents start with no memory of the conversation. Every brief names the task ID, 
 ## 5. Stop conditions
 Stop and ask if a blocking unknown stays unverified, a Builder needs a file it does not own, tests and requirements disagree, an agent reports that a check is wrong, or a guard blocks an action. A blocked action is a finding; never route around it. If an agent is unavailable, say so and continue solo only if the user agrees.
 
+**Stuck agents.** In Claude Code the plugin's hook stops an agent that loops, and the agent must report to the Lead what it tried, the exact output and what blocks it. Treat that report like any other stop condition: do not start the same agent on the same brief again.
+
+| Limit | What happens |
+|---|---|
+| The same call (tool and input) 3 times in a row | refused as a loop |
+| The same call 5 times in the agent's last 20 calls | refused as a loop |
+| More than 250 calls by one agent | refused as far past a normal task |
+| A third Fixer for one task | refused until the owner's latest message says "proceed" (step 11) |
+
+**Force stop.** The owner can stop every agent at once with `/unslop:stop [reason]`. From then on the hook refuses every action of every Unslop agent, so running agents end at their next action, and no new one can start. The Lead stops what it can, changes nothing, and reports each stopped agent, the half-done work by file, the likely cause and the options. `/unslop:stop resume` lifts the stop; work restarts from the last finished stage. The stop lasts for the session. Press Esc first if the Lead itself is stuck, since a typed command waits until the Lead's turn ends.
+
+**Recall and rollback.** In Claude Code the hook saves a checkpoint of every file git can see (untracked included, ignored files never) before each writing agent (Eval author, Builder, Fixer, Scribe) starts and after any Unslop agent finishes, skipping one when nothing changed. Checkpoints are commits under `refs/unslop/checkpoints/`, outside every branch, never pushed; the newest 50 are kept. `/unslop:recall` shows them with the commits and task stages, read-only. `/unslop:rollback <checkpoint | before <agent> | task ID | commit>` previews exactly what will change and acts only after the owner replies "proceed": files go back with a restore that first saves the current state (so the rollback can be undone), and commits are undone with `git revert`, never a hard reset or force push. The hook refuses a restore, a revert or a hard reset by any Unslop agent, and by the Lead without that approval.
+
 ## 6. Permissions a team needs
 Background agents cannot stop to ask for a permission, so an unapproved command simply fails. At Gate 5, add the project's check commands and basic git commands (`status`, `diff`, `log`, `show`, `add`, `commit`) to the `permissions.allow` list in `.claude/settings.json`, and add `.claude/worktrees/` to `.gitignore`. Never allow push, merge or deploy commands for this.
 
@@ -104,5 +117,7 @@ In one headless test on a throwaway folder these rules were not applied from the
 - The hook stops Builders from touching tests and documents, but it does not know which module each Builder owns. The merge check in step 9 catches that.
 - The order check sees agents that have finished, not ones still running, so the Lead must wait for every Builder before starting 3.3.
 - Shell checks are pattern matching, not a sandbox.
+- Checkpoints cover the main checkout, not Builders' separate worktrees, and are taken only at agent start and finish. Solo work between those points has no checkpoint unless the owner saves one (`unslop-checkpoint.mjs save`).
+- Loop limits count identical calls only. An agent that loops with slightly different calls each time is caught by the 250-call limit or by the owner's `/unslop:stop`.
 - Team mode costs noticeably more than solo. `auto` keeps small tasks solo for that reason.
 - The bootstrap phases run solo. Team mode is for tasks in Phase 5 onward.
