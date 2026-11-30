@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Writes the code for one module of a task in its own worktree. Only for the Lead in a project-kit team task; do not use otherwise.
+description: Writes the code for one module of a task in its own worktree. Only for the Lead in an Unslop team task; do not use otherwise.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
 isolation: worktree

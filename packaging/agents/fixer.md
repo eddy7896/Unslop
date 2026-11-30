@@ -1,6 +1,6 @@
 ---
 name: fixer
-description: Fixes failing checks from the Checker's exact output. Only for the Lead in a project-kit team task; do not use otherwise.
+description: Fixes failing checks from the Checker's exact output. Only for the Lead in an Unslop team task; do not use otherwise.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
 ---

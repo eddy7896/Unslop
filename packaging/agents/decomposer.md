@@ -1,6 +1,6 @@
 ---
 name: decomposer
-description: Tier 1. Breaks a task into sub-problems, module ownership, order and open unknowns before any research or code. Only for the Lead in a project-kit tiered task; do not use otherwise.
+description: Tier 1. Breaks a task into sub-problems, module ownership, order and open unknowns before any research or code. Only for the Lead in an Unslop tiered task; do not use otherwise.
 tools: Read, Grep, Glob, Write, Bash
 model: opus
 ---

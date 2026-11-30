@@ -1,6 +1,6 @@
 ---
 name: scribe
-description: Updates task status, module documents, glossary and Project Hub after a task passes. Only for the Lead in a project-kit team task; do not use otherwise.
+description: Updates task status, module documents, glossary and Project Hub after a task passes. Only for the Lead in an Unslop team task; do not use otherwise.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: haiku
 ---

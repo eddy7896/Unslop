@@ -161,7 +161,7 @@ test('approval state stays outside the project', () => {
 });
 
 const repo = () => { const env = setup(null); mkdirSync(join(env.root, '.git')); return env; };
-const asRole = (env, role, tool_name, tool_input) => run(env, 'pre', { agent_type: `project-kit:${role}`, tool_name, tool_input });
+const asRole = (env, role, tool_name, tool_input) => run(env, 'pre', { agent_type: `unslop:${role}`, tool_name, tool_input });
 const roleWrite = (env, role, path) => asRole(env, role, 'Write', { file_path: join(env.root, path), content: 'x' });
 const roleBash = (env, role, command) => asRole(env, role, 'Bash', { command });
 
@@ -186,7 +186,7 @@ test('role limits hold inside a worktree', () => {
   const wt = join(env.root, '.claude/worktrees/agent-1');
   mkdirSync(wt, { recursive: true });
   writeFileSync(join(wt, '.git'), 'gitdir: x');
-  const write = (p) => run({ ...env }, 'pre', { cwd: wt, agent_type: 'project-kit:builder', tool_name: 'Write', tool_input: { file_path: join(wt, p), content: 'x' } });
+  const write = (p) => run({ ...env }, 'pre', { cwd: wt, agent_type: 'unslop:builder', tool_name: 'Write', tool_input: { file_path: join(wt, p), content: 'x' } });
   assert.ok(denied(write('tests/a.py')));
   assert.ok(!denied(write('src/a.ts')));
 });
@@ -227,7 +227,7 @@ test('preferences can be saved in any phase, with valid values only', () => {
   assert.ok(denied(bash(env, `echo x > ${PREFS}`)));
 });
 
-const finish = (env, role) => run(env, 'stop', { agent_type: `project-kit:${role}` });
+const finish = (env, role) => run(env, 'stop', { agent_type: `unslop:${role}` });
 const pr = (env) => bash(env, 'gh pr create --title x');
 
 test('solo work can open a pull request', () => assert.ok(!denied(pr(repo()))));
@@ -257,7 +257,7 @@ test('agents outside this plugin do not count', () => {
   assert.ok(denied(pr(env)));
 });
 
-const spawn = (env, role) => run(env, 'pre', { tool_name: 'Agent', tool_input: { subagent_type: `project-kit:${role}`, prompt: 'x' } });
+const spawn = (env, role) => run(env, 'pre', { tool_name: 'Agent', tool_input: { subagent_type: `unslop:${role}`, prompt: 'x' } });
 
 test('Tier 3 cannot start before Tiers 1 and 2', () => {
   const env = repo();

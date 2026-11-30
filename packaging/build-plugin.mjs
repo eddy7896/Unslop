@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // Builds the Claude Code marketplace and plugin from the numbered kit files, then verifies the result.
 // The kit files stay the source of truth: never edit dist/ by hand.
-// Usage, from the kit root: node packaging/build-plugin.mjs [--out dist/engineering-kit]
-//        Verify only:       node packaging/build-plugin.mjs --verify dist/engineering-kit
+// Usage, from the kit root: node packaging/build-plugin.mjs [--out dist/unslop]
+//        Verify only:       node packaging/build-plugin.mjs --verify dist/unslop
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PLUGIN = 'project-kit';
-const MARKETPLACE = 'engineering-kit';
+const PLUGIN = 'unslop';
+const MARKETPLACE = 'unslop';
 const PUBLISHER = 'Easyio Technologies';
+const DISPLAY_NAME = 'Unslop';
 const DESCRIPTION = 'Takes a new project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task in order: decompose, research, evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.';
 const MAX_DESCRIPTION = 500; // Limit on plugin uploads.
 const MAX_LINES = 500; // Claude Code's recommended SKILL.md limit.
@@ -183,7 +184,7 @@ function build(out) {
       name: MARKETPLACE,
       description: 'Internal engineering skills.',
       owner: { name: PUBLISHER },
-      plugins: [{ name: PLUGIN, displayName: PUBLISHER, source, description: DESCRIPTION, version: v, author: { name: PUBLISHER } }],
+      plugins: [{ name: PLUGIN, displayName: DISPLAY_NAME, source, description: DESCRIPTION, version: v, author: { name: PUBLISHER } }],
     }, null, 2) + '\n');
   };
   writeMarketplace(out, `./plugins/${PLUGIN}`);
@@ -194,7 +195,7 @@ function build(out) {
   mkdirSync(join(plugin, '.claude-plugin'), { recursive: true });
   writeFileSync(join(plugin, '.claude-plugin', 'plugin.json'), JSON.stringify({
     name: PLUGIN,
-    displayName: PUBLISHER,
+    displayName: DISPLAY_NAME,
     version: v,
     description: DESCRIPTION,
     author: { name: PUBLISHER },
@@ -202,7 +203,7 @@ function build(out) {
   }, null, 2) + '\n');
   cpSync(join(KIT, 'packaging', 'logo.png'), join(plugin, 'logo.png'));
 
-  writeFileSync(join(plugin, 'README.md'), `# project-kit\n\nGenerated from the project bootstrap kit, version ${v}. Do not edit this folder; change the kit and rebuild.\n\n${DESCRIPTION}\n\n## Commands\n\n- \`/project-kit:bootstrap [idea]\`: start or resume a project through the six approval gates.\n- \`/project-kit:task <ID>\`: work on one plan task under the operating protocol.\n- \`/project-kit:hub-refresh\`: bring the Project Hub up to date.\n${EXTRA.map((s) => `- \`/project-kit:${s.name}${s.hint ? ` ${s.hint}` : ''}\`: ${s.summary}.\n`).join('')}\n## The six gates\n\n1. Project Brief confirmed\n2. Architecture approved\n3. Documents reviewed\n3b. Project Hub live\n4. Checks green\n5. Git workflow enforced\n\n## How a task runs\n\n| Stage | Agent | Output |\n|---|---|---|\n| 1 Decompose | Decomposer | sub-problems, file ownership, order, unknowns |\n| 2 Research | Researcher | each unknown answered with evidence |\n| 3.1 Evals | Eval author | tests shown failing before the code exists |\n| 3.2 Code | Builders | one module each, in separate worktrees |\n| 3.3 Verify | Checker, Fixer | full checks; at most two fix attempts, then ask |\n| 3.4 Review | Reviewer | diff compared with the task, ADRs and guardrails |\n| 3.5 Record | Scribe | status, documents and Project Hub updated |\n\nThe first time, the agent asks three things: solo or team, how much control you keep (each stage, checkpoints or autonomous), and how much it writes in chat.\n\n## Requirements and limits\n\n- Hooks need \`node\` on the machine and a Claude Code surface that runs plugin hooks.\n- Control and chat-detail settings are followed as instructions; hooks do not enforce them.\n- Solo tasks follow the stage order as instructions only.\n- This kit has not yet been run end to end on a fresh project. Pilot it on a small, low-risk one first.\n`);
+  writeFileSync(join(plugin, 'README.md'), `# unslop\n\nGenerated from the project bootstrap kit, version ${v}. Do not edit this folder; change the kit and rebuild.\n\n${DESCRIPTION}\n\n## Commands\n\n- \`/unslop:bootstrap [idea]\`: start or resume a project through the six approval gates.\n- \`/unslop:task <ID>\`: work on one plan task under the operating protocol.\n- \`/unslop:hub-refresh\`: bring the Project Hub up to date.\n${EXTRA.map((s) => `- \`/unslop:${s.name}${s.hint ? ` ${s.hint}` : ''}\`: ${s.summary}.\n`).join('')}\n## The six gates\n\n1. Project Brief confirmed\n2. Architecture approved\n3. Documents reviewed\n3b. Project Hub live\n4. Checks green\n5. Git workflow enforced\n\n## How a task runs\n\n| Stage | Agent | Output |\n|---|---|---|\n| 1 Decompose | Decomposer | sub-problems, file ownership, order, unknowns |\n| 2 Research | Researcher | each unknown answered with evidence |\n| 3.1 Evals | Eval author | tests shown failing before the code exists |\n| 3.2 Code | Builders | one module each, in separate worktrees |\n| 3.3 Verify | Checker, Fixer | full checks; at most two fix attempts, then ask |\n| 3.4 Review | Reviewer | diff compared with the task, ADRs and guardrails |\n| 3.5 Record | Scribe | status, documents and Project Hub updated |\n\nThe first time, the agent asks three things: solo or team, how much control you keep (each stage, checkpoints or autonomous), and how much it writes in chat.\n\n## Requirements and limits\n\n- Hooks need \`node\` on the machine and a Claude Code surface that runs plugin hooks.\n- Control and chat-detail settings are followed as instructions; hooks do not enforce them.\n- Solo tasks follow the stage order as instructions only.\n- This kit has not yet been run end to end on a fresh project. Pilot it on a small, low-risk one first.\n`);
 
   cpSync(join(KIT, 'packaging', 'hooks'), join(plugin, 'hooks'), { recursive: true });
   cpSync(join(KIT, 'packaging', 'agents'), join(plugin, 'agents'), { recursive: true });

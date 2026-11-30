@@ -1,6 +1,6 @@
 ---
 name: researcher
-description: Tier 2. Answers a task's open unknowns from the repository, installed versions and primary sources, with evidence. Only for the Lead in a project-kit tiered task; do not use otherwise.
+description: Tier 2. Answers a task's open unknowns from the repository, installed versions and primary sources, with evidence. Only for the Lead in an Unslop tiered task; do not use otherwise.
 tools: Read, Grep, Glob, Write, Bash, WebSearch, WebFetch
 model: sonnet
 ---

@@ -31,14 +31,14 @@ Rules no setting can change:
 | Role | Agent | Job | May change |
 |---|---|---|---|
 | Lead | the main session | plans, assigns, commits, merges agents' work, opens the pull request, talks to the user | the plan and task branch |
-| Decomposer (Tier 1) | `project-kit:decomposer` | breaks the task into sub-problems, ownership, order and unknowns | its `decomposition.md` only |
-| Researcher (Tier 2) | `project-kit:researcher` | answers the unknowns with evidence | its `research.md` only |
-| Eval author | `project-kit:eval-author` | turns acceptance into evals and tests; proves they fail | tests and `evals/` |
-| Builder | `project-kit:builder` | writes the code for one module | source, not tests, checks or documents |
-| Checker | `project-kit:checker` | runs the checks in `AGENTS.md`, reports numbers | nothing |
-| Fixer | `project-kit:fixer` | fixes failures from the Checker's output | source, not tests, checks or documents |
-| Reviewer | `project-kit:reviewer` | compares the diff with the task, ADRs and guardrails | nothing |
-| Scribe | `project-kit:scribe` | updates status, module docs, glossary and hub | `documentation/` and `hub/`, not ADRs or guardrails |
+| Decomposer (Tier 1) | `unslop:decomposer` | breaks the task into sub-problems, ownership, order and unknowns | its `decomposition.md` only |
+| Researcher (Tier 2) | `unslop:researcher` | answers the unknowns with evidence | its `research.md` only |
+| Eval author | `unslop:eval-author` | turns acceptance into evals and tests; proves they fail | tests and `evals/` |
+| Builder | `unslop:builder` | writes the code for one module | source, not tests, checks or documents |
+| Checker | `unslop:checker` | runs the checks in `AGENTS.md`, reports numbers | nothing |
+| Fixer | `unslop:fixer` | fixes failures from the Checker's output | source, not tests, checks or documents |
+| Reviewer | `unslop:reviewer` | compares the diff with the task, ADRs and guardrails | nothing |
+| Scribe | `unslop:scribe` | updates status, module docs, glossary and hub | `documentation/` and `hub/`, not ADRs or guardrails |
 
 The Lead writes ADR changes itself, after the user decides. Subagents never talk to the user and never push, merge or open pull requests. In Claude Code a hook enforces these limits.
 

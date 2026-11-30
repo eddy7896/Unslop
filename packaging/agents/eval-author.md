@@ -1,6 +1,6 @@
 ---
 name: eval-author
-description: Writes a task's evals and tests before the code exists. Only for the Lead in a project-kit team task; do not use otherwise.
+description: Writes a task's evals and tests before the code exists. Only for the Lead in an Unslop team task; do not use otherwise.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: opus
 ---

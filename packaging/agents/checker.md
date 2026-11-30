@@ -1,6 +1,6 @@
 ---
 name: checker
-description: Runs a task's checks and reports exact results without changing anything. Only for the Lead in a project-kit team task; do not use otherwise.
+description: Runs a task's checks and reports exact results without changing anything. Only for the Lead in an Unslop team task; do not use otherwise.
 tools: Read, Grep, Glob, Bash
 model: haiku
 ---

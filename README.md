@@ -2,28 +2,28 @@
 
 A multi-document prompt that turns an idea into a documented, guarded, tested and branch-disciplined repository with a live Project Hub, the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
-Version 0.10, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+Version 0.11, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 ## Quick start
-The kit is packaged as a Claude Code plugin called `project-kit`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
+The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
 
 ```
 /plugin marketplace add eddy7896/gated-build-kit
-/plugin install project-kit@engineering-kit
+/plugin install unslop@unslop
 ```
 
 | Command | Use it to |
 |---|---|
-| `/project-kit:bootstrap [idea]` | start or resume a project through the six approval gates |
-| `/project-kit:task <ID>` | work on one plan task |
-| `/project-kit:hub-refresh` | bring the Project Hub up to date |
-| `/project-kit:status` | say where the project stands, what is next and what is blocked |
-| `/project-kit:settings [setting value]` | show or change solo/team mode, control level, chat detail and parallel Builders |
-| `/project-kit:check [strict]` | run the project checks and report exact numbers |
-| `/project-kit:decision <what was decided>` | record a decision as an ADR, superseding the old one if it changed |
-| `/project-kit:feature <description>` | add a feature to the plan as sized tasks, before any code |
-| `/project-kit:hallucination <what was wrong>` | turn a hallucination into a golden-set item and, if possible, a drift rule |
-| `/project-kit:retro [gate]` | write the gate retrospective and draft kit improvements |
+| `/unslop:bootstrap [idea]` | start or resume a project through the six approval gates |
+| `/unslop:task <ID>` | work on one plan task |
+| `/unslop:hub-refresh` | bring the Project Hub up to date |
+| `/unslop:status` | say where the project stands, what is next and what is blocked |
+| `/unslop:settings [setting value]` | show or change solo/team mode, control level, chat detail and parallel Builders |
+| `/unslop:check [strict]` | run the project checks and report exact numbers |
+| `/unslop:decision <what was decided>` | record a decision as an ADR, superseding the old one if it changed |
+| `/unslop:feature <description>` | add a feature to the plan as sized tasks, before any code |
+| `/unslop:hallucination <what was wrong>` | turn a hallucination into a golden-set item and, if possible, a drift rule |
+| `/unslop:retro [gate]` | write the gate retrospective and draft kit improvements |
 
 Every task runs in order: **1 Decompose, 2 Research, 3 Build**. Build has five sub-tiers: Evals, Code, Verify, Review, Record. The first time, the agent asks whether to work solo or as a team, how much control you keep, and how much it writes in chat. See [13-multi-agent-mode.md](13-multi-agent-mode.md).
 
@@ -72,7 +72,7 @@ project-bootstrap-prompt/
   packaging/build-plugin.mjs                 builds the Claude Code plugin from these files
   packaging/hooks/                           the guard that enforces gates and agent roles
   packaging/agents/                          the eight specialist agents
-  dist/engineering-kit/                      the generated marketplace and plugin; never edit by hand
+  dist/unslop/                      the generated marketplace and plugin; never edit by hand
   hub-template/
     index.html                               a working single-file hub page
     data/*.json                              sample plan, reviews, screens, flows, git, glossary, info
@@ -190,7 +190,7 @@ If a bootstrap session is lost, start a new one the same way: the agent resumes 
 ---
 
 ## 4b. Using it as a Claude Code plugin
-The `project-kit` plugin has ten commands. The main three are `/project-kit:bootstrap [idea]` (replaces pasting `00`), `/project-kit:task <ID>` and `/project-kit:hub-refresh`. The others cover status, settings, checks, decisions, new features, hallucinations and retrospectives (see Quick start).
+The `unslop` plugin has ten commands. The main three are `/unslop:bootstrap [idea]` (replaces pasting `00`), `/unslop:task <ID>` and `/unslop:hub-refresh`. The others cover status, settings, checks, decisions, new features, hallucinations and retrospectives (see Quick start).
 
 After any change to the kit, rebuild and commit `dist/`:
 ```bash
@@ -198,18 +198,18 @@ node packaging/build-plugin.mjs
 ```
 The build fails on a broken link, an oversized skill or mismatched manifests. To try it without installing:
 ```bash
-claude --plugin-dir dist/engineering-kit/plugins/project-kit
+claude --plugin-dir dist/unslop/plugins/unslop
 ```
 To install for yourself:
 ```bash
-claude plugin marketplace add ./dist/engineering-kit
+claude plugin marketplace add ./dist/unslop
 ```
 ```bash
-claude plugin install project-kit@engineering-kit
+claude plugin install unslop@unslop
 ```
 The plugin's hooks enforce the gates: the agent cannot write past the current phase or pass a gate without your message (`08`, section 9). They do nothing in projects with no bootstrap in progress. The first time, the agent asks how you want to work: solo or team, how much control you keep, and how much it writes in chat (`13`). Every task runs in three tiers: decompose, research, then build, and build has five sub-tiers: evals, code, verify, review, record. In team mode, eight specialist agents divide the work, and the hooks stop any of them changing work that isn't theirs. Other agents, such as Antigravity, get the gates as instructions only and run solo. The hooks need `node` on the machine.
 
-To roll out to a team, publish the kit repository, register the marketplace with `extraKnownMarketplaces`, and turn on `project-kit@engineering-kit` with `enabledPlugins`, in managed settings or a project's `.claude/settings.json`.
+To roll out to a team, publish the kit repository, register the marketplace with `extraKnownMarketplaces`, and turn on `unslop@unslop` with `enabledPlugins`, in managed settings or a project's `.claude/settings.json`.
 
 ## 5. Worked example of an opening answer
 > "We're building a booking and invoicing system for small physiotherapy clinics. Clinic staff use it at a desk; patients book from their phones. Today they use paper diaries and WhatsApp. We have to follow Indian data-protection law for health data and want a pilot with three clinics in four months. I imagine a staff web app, a patient phone app, an admin site for us to manage clinics, and an API. Payments through an Indian provider. Our company standard is TypeScript and Postgres."
@@ -240,6 +240,7 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 3. Update the version line and add a changelog line.
 
 ### Changelog
+- 0.11 (2026-11-30): plugin and marketplace renamed to `unslop`; commands are now `/unslop:<command>`.
 - 0.10 (2026-11-30): seven more commands: status, settings, check, decision, feature, hallucination, retro.
 - 0.9 (2026-11-09): plugin description shortened to the 500-character upload limit; the build now checks it.
 - 0.8 (2026-11-09): detailed plugin description and plugin README.

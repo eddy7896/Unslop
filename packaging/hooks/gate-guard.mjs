@@ -11,7 +11,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 
 const STATE = 'documentation/bootstrap_state.json';
 const PREFS = 'documentation/working_preferences.json';
-const PLUGIN_PREFIX = 'project-kit:';
+const PLUGIN_PREFIX = 'unslop:';
 const GATES = ['1', '2', '3', '3b', '4', '5'];
 const PHASES = ['0', '1', '2', '2b', '3', '4', 'complete'];
 const LOCKFILES = new Set(['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pubspec.lock', 'Cargo.lock', 'go.sum', 'poetry.lock']);
@@ -22,7 +22,7 @@ const deny = (reason) => {
 };
 
 function dataFile(prefix, sessionId) {
-  const dir = process.env.CLAUDE_PLUGIN_DATA || join(homedir(), '.claude', 'project-kit-data');
+  const dir = process.env.CLAUDE_PLUGIN_DATA || join(homedir(), '.claude', 'unslop-data');
   mkdirSync(dir, { recursive: true });
   return join(dir, `${prefix}-${String(sessionId || 'none').replace(/[^A-Za-z0-9_-]/g, '_')}`);
 }
