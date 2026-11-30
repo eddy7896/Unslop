@@ -8,13 +8,12 @@ Build it at **Gate 3b** (right after the documents are reviewed) as a small empt
 | Tab | Shows | Source of truth | Updated when |
 |---|---|---|---|
 | **Progress** | big percent, phases, milestones, tasks with status and percent; link to the PR | the plan data (`plan` document, section 3 of `10`) | a task changes status, a PR is opened or merged |
-| **Timeline** | month by month: milestones, finished tasks (late ones flagged), upcoming and overdue due dates, today; counts of overdue tasks, the next milestone, the planned finish | task `start`, `due`, `doneOn` and the plan's `milestones` (`10`, section 2) | a task finishes, a date or milestone changes |
-| **Gantt** | one bar per scheduled task from start to due, filled by percent, grouped by phase; milestone markers, a today line, overdue outlines; week or month zoom | the same plan data | as for Timeline |
+| **Schedule** (Timeline and Gantt views) | Timeline: month by month: milestones, finished tasks (late ones flagged), upcoming and overdue due dates, today; counts of overdue tasks, the next milestone, the planned finish. Gantt: one bar per scheduled task from start to due, filled by percent, grouped by phase; milestone markers, a today line, overdue outlines; week or month zoom | task `start`, `due`, `doneOn` and the plan's `milestones` (`10`, section 2) | a task finishes, a date or milestone changes |
 | **Owner review** | every item awaiting the owner, with Approve / Request changes and a comment; the decisions log | review records (`reviews/*`) | the owner clicks; the agent reads and acts |
 | **Screens** | every screen of every app, as built, per language and direction, with its status (planned / built / open PR) and per-screen review | the screens data + captured images (`11`) | after each UI task |
 | **Design** | the design system's artboards (brand, colour, typography, layout, components, logo, sample screen) in light or dark, each with its own review; the version and status | `design.json` and `hub/design/`, copied from `documentation/design-system/` (`15`, section 8) | tokens, the logo or a component change |
 | **System flow** | architecture and flow diagrams, built parts vs planned parts | diagrams in the page, mirrored from `system_architecture.md` | an ADR changes the architecture; a part is built |
-| **Git and glossary** | branch tree, branch table, module ownership, PR ledger, merge rules, owner actions, glossary | read from git and the host, not from memory | branches/PRs/rules change |
+| **Git and glossary** (Git and Glossary views) | branch tree, branch table, module ownership, PR ledger, merge rules, owner actions, glossary | read from git and the host, not from memory | branches/PRs/rules change |
 | **Demo / environments** | how to run a demo with sample accounts (local only), staging URL, health | environment document | the demo or environments change |
 | **Decisions (optional)** | ADR list with status, open owner questions | `documentation/decisions/` | an ADR changes |
 
@@ -36,7 +35,7 @@ A dashboard (a second page with charts) may read the same plan data; keep one so
 3. **The plan data is the single source for progress.** Percent comes from tasks (equal weight, waived tasks excluded). Do not type percentages anywhere else.
 4. **Reviews are data, not chat.** The agent reads `reviews/*`, acts on "changes requested", and records the resolution.
 5. **Writes are versioned.** Read the document, change it, write it back with the version you read; if someone else changed it, re-read and redo the change.
-6. **Light and clear.** One page, tabs, no build step required for the page itself; works on a phone; follows the system light or dark theme with a switch to override it; respects the project's accessibility floor (contrast, text size, focus, keyboard, right-to-left if the product has it).
+6. **Light and clear.** One page, tabs, no build step required for the page itself; works on a phone; follows the system light or dark theme with a switch to override it; respects the project's accessibility floor (contrast, text size, focus, keyboard, right-to-left if the product has it). It follows the design rules in `15`, section 9, and passes `design-check.mjs scan`; its variable names match the design system's `tokens.css`. At most seven tabs (FRM-5): related views share a tab with a switch, and links to a view (`#gantt`) still open it.
 7. **The hub is not the documentation.** It links to the documents and ADRs; it does not duplicate them. The architecture diagrams are the one exception, kept in sync with `system_architecture.md`.
 8. **Stale is worse than absent.** If a tab cannot be kept current, remove it or label its date prominently.
 
