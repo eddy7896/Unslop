@@ -59,7 +59,7 @@ Starter areas (keep those that apply):
 - `E-FIN` money: integers only; rounding vectors shared by all languages; payment idempotency; reversal not edit.
 - `E-SYNC` offline: replay once; deterministic conflicts; one failure does not block the queue.
 - `E-I18N` / `E-RTL` language lists, generated files current, no physical direction in layout code, glyph coverage.
-- `E-DS` design tokens: `design-check.mjs` proves contrast, type, target, focus, motion and grid floors in every theme, and that generated token files are identical to `tokens.json` (`15`, section 10).
+- `E-DS` design tokens: `design-check.mjs` proves contrast, type, target, focus, motion and grid floors in every theme, and that generated token files are identical to `tokens.json`; `design-check.mjs scan` flags off-grid spacing, stray radii, `100vh`, linear or layout-property animation, decorative gradients and vague button labels in code (`15`, section 10).
 - `E-DOC` document invariants.
 - `E-HAL` the golden set (`04`).
 - `E-BRANCH` and `E-CI` the branch policy and CI completeness checks (`06`).

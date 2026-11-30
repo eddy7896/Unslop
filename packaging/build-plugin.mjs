@@ -313,8 +313,8 @@ Builders' separate worktrees (${ref('13', '3')}) are not covered by checkpoints;
   },
   {
     name: 'design',
-    hint: '[direction | update <what> | check | refresh]',
-    summary: 'create or change the design system: tokens, typography, logo concepts, components, design guardrails and artboards for owner review',
+    hint: '[direction | update <what> | check | scan | refresh]',
+    summary: 'create or change the design system: tokens, typography, logo concepts, components, design rules, a code scan and artboards for owner review',
     description: 'Create or update the project design system: design tokens, typography, logo concepts, components, design guardrails and reference artboards, checked by a script and reviewed on the hub.',
     references: ['15', '03', '07', '09', '14'],
     scripts: ['design-check'],
@@ -327,7 +327,8 @@ Everything you need is in ${ref('15')}: read it first. The starting files are in
 The argument picks the mode:
 - **none or \`direction\`:** create the design system (below). If \`documentation/design-system/\` already exists, show its status and ask what to change instead.
 - **\`update <what>\`:** change one part (a colour, the type scale, the logo, a component) by ${ref('15', '11')}.
-- **\`check\`:** run the check and report; change nothing.
+- **\`check\`:** run the token check and report; change nothing.
+- **\`scan [path]\`:** run \`design-check.mjs scan --root <path or the app source>\`, open each finding, mark it confirmed or false positive, and report by rule ID; change nothing. Then review the code against the rules the scan cannot see (${ref('15', '9')}).
 - **\`refresh\`:** rebuild the generated files and copy the folder to \`hub/design/\`; change no design values.
 
 ## Create it
@@ -338,11 +339,11 @@ The argument picks the mode:
    - \`tokens.json\` with the chosen direction (${ref('15', '4')}). Choose colours so every contrast pair passes in both themes; compute, do not eyeball.
    - typography from ${ref('15', '5')}: verify each font's licence at its source, or mark it **unverified**.
    - two or three logo concepts as simple SVG files in \`logo/\` (${ref('15', '6')}), with the same file names as the template so the artboards find them. Say plainly that they are concepts and that the owner must check the name and trademark.
-   - \`design-system.md\` (direction, colour use, typography, components with their states, voice) and \`guardrails.md\` (the table in ${ref('15', '9')}, each rule adopted, adapted or not applicable with a reason).
+   - \`design-system.md\` (direction, colour use, typography, components with their states, voice) and \`guardrails.md\` (every table in ${ref('15', '9')}, each rule adopted, adapted or not applicable with a reason; decide the *added* rules explicitly).
    - \`artboards/index.html\` copied unchanged from the template; replace only the sample screen with the product's most important screen, built from tokens.
 5. **Build and check:** \`node "\${CLAUDE_SKILL_DIR}/scripts/design-check.mjs" build --dir documentation/design-system\`, then the same command without \`build\`. Fix every finding in \`tokens.json\`, never in the generated files and never by loosening a limit.
 6. **Show it:** copy \`documentation/design-system/\` to \`hub/design/\` and list each board in the hub's \`design.json\` (${ref('09')}). Give the owner the hub link, or the path of \`artboards/index.html\` if there is no hub yet.
-7. **From Gate 4 on**, copy \`design-check.mjs\` into \`tools/checks/\`, add it to the check commands in \`AGENTS.md\` and CI as \`E-DS\`, and show it failing once on a deliberately bad token (${ref('15', '10')}).
+7. **From Gate 4 on**, copy \`design-check.mjs\` into \`tools/checks/\`, add the token check and the code scan to the check commands in \`AGENTS.md\` and CI as \`E-DS\`, and show each failing once on a deliberately bad input (${ref('15', '10')}).
 8. **Report:** the direction, each file written, the check result with numbers, the boards waiting for review, and **Not verified** (font licences, trademark, anything you could not load) (${ref('07', '5')}).
 
 The system is \`proposed\` until the owner approves every board. Never set \`meta.status\` to \`approved\` or mark ADR-0010 *Accepted* without the owner's own words.
