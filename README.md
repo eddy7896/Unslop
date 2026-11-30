@@ -2,14 +2,14 @@
 
 Unslop, by Easyio Technologies, is a Claude Code plugin and prompt kit. It turns an idea into a documented, guarded, tested repository with disciplined branches and a live Project Hub, and it keeps AI-written code to 60 engineering rules. It follows the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
-Version 0.17, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+Version 0.18, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 **At a glance**
 - **Six approval gates** from the first interview to an enforced git workflow; plugin hooks stop the agent writing past the current gate.
 - **Tiered tasks:** every task is decomposed, researched, then built in five sub-tiers (evals, code, verify, review, record), solo or with eight specialist agents. Agents that loop are stopped automatically, `/unslop:stop` force-stops them all, and `/unslop:recall` and `/unslop:rollback` take you back to a checkpoint saved around every agent.
-- **Unslop rules:** 60 rules for AI-written code (backend, API, code, UI, security, CI), a zero-dependency scan, and `rules` and `audit` commands.
+- **Unslop rules:** 60 rules for AI-written code (backend, API, code, UI, security, CI) with a one-page "Don'ts at a glance", a zero-dependency scan, and `rules` and `audit` commands. Every confirmed violation blocks the merge.
 - **Checks that fail:** drift checks, a hallucination golden set with trap questions, evals and tests, each shown failing before it passes.
-- **Design system:** for any product with a user interface, `/unslop:design` builds design tokens, typography, logo concepts, components and 57 design rules (corners, 8pt grid, alignment, type, surfaces, hierarchy, responsive, motion, forms), proved by a token check and a code scan and shown on artboards you approve.
+- **Design system:** for any product with a user interface, `/unslop:design` builds design tokens, typography, logo concepts, components and 61 design rules (corners, 8pt grid, alignment, type, surfaces, hierarchy, responsive, motion, forms), proved by a token check and a code scan and shown on artboards you approve.
 - **Project Hub:** one page, light or dark, showing progress, a timeline, a Gantt chart, owner reviews, screens, the design boards, system flows, git and the glossary.
 
 ## Quick start
@@ -87,7 +87,7 @@ Unslop/
   12-company-defaults.md                     company-wide standards; fill in once
   13-multi-agent-mode.md                     agent roles, working preferences, chat detail
   14-unslop-rules.md                         60 engineering rules for AI-written code, and how each is enforced
-  15-design-system.md                        design tokens, typography, logo, components, 57 design rules, artboards
+  15-design-system.md                        design tokens, typography, logo, components, 61 design rules, artboards
   scripts/                                   drift, branch-policy, grader, plan-seed, unslop-scan, checkpoint and design-check scripts, with tests
   packaging/build-plugin.mjs                 builds the Claude Code plugin from these files
   packaging/hooks/                           the guard that enforces gates and agent roles
@@ -268,6 +268,7 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 4. After merging, tag the release (`v<version>`) and attach `dist/unslop-<version>.zip`.
 
 ### Changelog
+- 0.18 (2026-11-30): the anti-slop don'ts. `14` gains a "Don'ts at a glance" list and a stricter enforcement rule: every confirmed violation blocks the merge. The unslop scan now also finds queries inside loops, unbounded `findMany`, errors sent with 200 OK, floating-point money, cookies missing `HttpOnly`, `Secure` or `SameSite`, uploads checked by extension and loosened tsconfig settings. Design rules grow to 61: one typeface plus mono (TYP-6), readable text (TYP-7), the right container (HIE-5) and native behaviour (INT-2); the design scan adds transitions over 300ms, coloured glows, justified text and thin weights, emoji icons, buzzword copy, "Click here" links, blocked paste and links without `href`. The sample design system drops its second font family and keeps a charcoal dark canvas.
 - 0.17 (2026-11-30): the company design guidelines become 57 design rules in `15` (tokens, corners and concentricity, 8pt grid and proximity, grids and alignment, typography, surfaces and elevation, hierarchy, responsive, motion, forms, accessibility) plus 10 added rules (layers, icons, copy, locale, destructive actions, toasts, loading, hover, charts, fonts). Tokens gain roles, micro spacing, four radii, grids, per-theme elevation, blur and layers; the design check proves 30 of them and a new `scan` mode finds breaches in code; the artboards demonstrate them. DS-1 to DS-14 map to the new IDs.
 - 0.16 (2026-11-30): design system (`15`) and `/unslop:design`: design tokens with light and dark themes, typography with licences, SVG logo concepts, core components, 14 design guardrails (DS-1 to DS-14), a design check that proves the measurable ones and keeps generated token files current, reference artboards, and a Design tab on the Project Hub with per-board owner review.
 - 0.15 (2026-11-30): manual controls. `/unslop:stop` force-stops every Unslop agent and has the Lead report half-done work (`resume` lifts it); the hook stops an agent that repeats the same call or runs past 250 calls, and enforces the two-fix limit. Checkpoints are saved around every agent; `/unslop:recall` shows them and `/unslop:rollback` goes back to one, or reverts a task's commits, only after the owner says "proceed".

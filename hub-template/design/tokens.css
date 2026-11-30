@@ -24,7 +24,6 @@
   --shadow-md: 0 1px 2px rgba(16, 18, 32, 0.06), 0 8px 24px rgba(16, 18, 32, 0.08);
   --shadow-lg: 0 2px 4px rgba(16, 18, 32, 0.06), 0 16px 40px rgba(16, 18, 32, 0.12);
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --weight-regular: 400;
   --weight-medium: 500;
@@ -33,12 +32,12 @@
   --type-display-size: 48px;
   --type-display-line: 54px;
   --type-display-weight: 700;
-  --type-display-family: var(--font-display);
+  --type-display-family: var(--font-sans);
   --type-display-tracking: -0.025em;
   --type-h1-size: 32px;
   --type-h1-line: 38px;
   --type-h1-weight: 700;
-  --type-h1-family: var(--font-display);
+  --type-h1-family: var(--font-sans);
   --type-h1-tracking: -0.02em;
   --type-h2-size: 24px;
   --type-h2-line: 28px;

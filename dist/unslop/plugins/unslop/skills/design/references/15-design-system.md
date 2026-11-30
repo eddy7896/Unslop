@@ -7,7 +7,7 @@ The design system is documentation, not a design tool. Everything is text (JSON,
 ## 1. When it runs
 | Moment | What happens |
 |---|---|
-| Phase 1 (Gate 2) | Propose the **design direction**: personality words, colour mood, one font pairing with a rejected alternative, light and dark, the accessibility floor. Draft ADR-0010 (design foundation) as *Proposed*. |
+| Phase 1 (Gate 2) | Propose the **design direction**: personality words, colour mood, one UI typeface (plus a monospace only if code or data needs it) with a rejected alternative, light and dark, the accessibility floor. Draft ADR-0010 (design foundation) as *Proposed*. |
 | Phase 2 (Gate 3) | Build the design system in `documentation/design-system/` (section 3) with `/unslop:design`. The owner reviews the artboards on the hub's Design tab before Gate 3 passes. |
 | Phase 3 (Gate 4) | Copy `design-check.mjs` into `tools/checks/`, add it to the check commands and CI (`E-DS` in `05`), and show one guardrail failing on a deliberately bad token. |
 | Every UI task | Builders use tokens and components only; the Reviewer cites design rule IDs (such as RAD-1 or MOT-3); the Scribe refreshes the boards on the hub when tokens change. |
@@ -26,7 +26,7 @@ Ask at most four questions at a time (`07`, section 6), and offer a default for 
 7. **Languages:** right-to-left scripts or long words that affect type and layout (`03`, ADR-0009).
 8. **Platforms:** web, iOS, Android, desktop, print; which need generated token files.
 
-Then propose **two or three directions** in one short table (mood, primary colour, font pairing, what each suits) with a recommendation. The owner picks one; record it in ADR-0010.
+Then propose **two or three directions** in one short table (mood, primary colour, typeface, what each suits) with a recommendation. The owner picks one; record it in ADR-0010.
 
 ## 3. Files
 ```
@@ -66,11 +66,11 @@ Say in `design-system.md` which files are design-owned. If a designer owns them,
 `design-check.mjs build` writes `tokens.css` and `tokens.js`. The CSS has the light theme and light shadows on `:root`, the dark colours and dark elevation under `prefers-color-scheme` and `[data-theme="dark"]`, a concentric helper (`--radius-inner-card` = `md` − card padding), the grid, layer, blur and motion variables, and `--motion-move`, which becomes 0 under reduced motion: multiply movement distances by it and keep fades. For native platforms, generate their files from the same JSON in the build and add them to the same "generated, never edited" check.
 
 ## 5. Typography
-- Propose one **pairing** (display and text, plus a monospace if code or numbers matter) with a reason, and one rejected alternative.
+- Propose one **UI typeface** for everything from display headings to labels, plus a monospace only if code or data needs it (TYP-6), with a reason and one rejected alternative. Hierarchy comes from size, weight and tracking, not a second family.
 - **Verify, do not guess** (`07`, section 1): name the font's licence and where it comes from. Prefer open licences (SIL OFL) or fonts the company already holds. Mark any licence you could not confirm as **unverified** for the owner.
 - Every family ends in a generic fallback (TOK-4), and the product must read well with only the fallback, since fonts can fail to load.
 - Build the scale from the body size (16px) with a modest ratio (about 1.2 to 1.33); round to whole pixels; line heights 1.45 to 1.6 for body and 1.1 to 1.2 for headings (TYP-3); tighten display headings and track uppercase labels (TYP-2).
-- Check the pairing with the product's languages, numbers (tabular figures for tables) and the longest real words.
+- Check the typeface with the product's languages, numbers (tabular figures for tables) and the longest real words.
 
 ## 6. Logo
 The agent produces **concepts**, not final brand artwork, and says so.
@@ -130,7 +130,7 @@ Copy these tables into `documentation/design-system/guardrails.md` and mark each
 ### 9.4 Grids and alignment
 | ID | Rule | Enforced by |
 |---|---|---|
-| GRD-1 | **Left-aligned by default.** Body copy, forms, tables and card content keep one left reading edge; centre only short hero headlines and empty states. | review |
+| GRD-1 | **Left-aligned by default.** Body copy, forms, tables and card content keep one left reading edge; centre only short hero headlines and empty states. Never centre everything. | review |
 | GRD-2 | **Column grids.** 12 columns with 20 to 24px gutters on desktop; 4 columns with 16px margins and gutters on mobile. | check (tokens), review |
 | GRD-3 | **Baseline alignment.** Mixed text sizes on one line (a price and "/month") align on the baseline, not the centre. | review |
 | GRD-4 | **Optical nudges.** Asymmetric icons (a play triangle) shift 1 to 2px toward their visual weight. | review |
@@ -143,24 +143,27 @@ Copy these tables into `documentation/design-system/guardrails.md` and mark each
 | TYP-3 | **Line heights by role.** 1.1 to 1.2 for headings; 1.45 to 1.6 for body text. | check |
 | TYP-4 | **Tabular numbers.** Prices, counters, timestamps and table columns use `font-variant-numeric: tabular-nums`. | review |
 | TYP-5 | **Three text tiers only:** primary, secondary and tertiary, set as solid colours (roughly 90%, 60% and 40% of full ink) tuned to pass contrast. Secondary is real text and passes 4.5:1. Tertiary is only for disabled controls and decoration, at 3:1 or more, because text at 40% fails WCAG AA. No other greys. | check |
+| TYP-6 | **Two families at most:** one UI typeface plus an optional monospace. No separate display font. | check |
+| TYP-7 | **Readable text.** Body weight 400 or more (never 100 to 300); input text at least 16px on mobile so iOS does not zoom; no `text-align: justify`; uppercase only for short labels, never sentences or paragraphs. | check (body weight), scan, review |
 
 ### 9.6 Surfaces, colour and depth
 | ID | Rule | Enforced by |
 |---|---|---|
 | SRF-1 | **Contrast.** Every listed pair meets its minimum in every theme (WCAG AA: 4.5:1 text, 3:1 large text, icons, control borders and focus). The core pairs are always listed. | check |
 | SRF-2 | **Neutral surface stack.** Canvas, surface and raised layers differ by small steps in lightness (for example `#F5F5F7` canvas, `#FFFFFF` cards), separated by `1px` hairlines of about 8% ink. | check (names), review |
-| SRF-3 | **One semantic accent.** One high-contrast accent (`primary`) only for primary actions, active states and focus; other colours carry meaning (success, warning, danger, info). No decorative gradients or neon glows. | check, scan |
+| SRF-3 | **One semantic accent.** One high-contrast accent (`primary`) only for primary actions, active states and focus; other colours carry meaning (success, warning, danger, info). No decorative or hero gradients (purple and indigo hero gradients above all), no neon glows, no heavy coloured shadows. | check (names), scan |
 | SRF-4 | **Realistic elevation.** Light: two-layer shadows (a tight 1 to 2px ambient layer and a soft, wide, low-opacity directional layer). Dark: no drop shadows; lighter surfaces and a 1px translucent top highlight (`rgba(255, 255, 255, 0.1)`). | check |
 | SRF-5 | **Blur discipline.** `backdrop-filter: blur(16px)` only on floating chrome (sticky bars, toolbars, dialogs), never on reading surfaces. | check (token), review |
-| SRF-6 | *Added.* **No pure black in dark mode.** Use a near-black canvas and slightly lower the accent's saturation, so edges and elevation stay readable. | check (canvas), review |
+| SRF-6 | **No pure black in dark mode.** The dark canvas is charcoal, about as light as `#0A0A0A` to `#161616` (a slight tint is fine), and the accent is slightly desaturated, so edges and elevation stay readable. | check (canvas), review |
 
 ### 9.7 Visual hierarchy and information architecture
 | ID | Rule | Enforced by |
 |---|---|---|
-| HIE-1 | **One primary action per view.** One high-contrast primary button per screen or dialog; competing actions become secondary (outlined or tinted) or tertiary (ghost or text). | review |
+| HIE-1 | **One primary action per view.** One high-contrast primary button per viewport, screen or dialog; competing actions become secondary (outlined or tinted) or tertiary (ghost or text). | review |
 | HIE-2 | **Progressive disclosure.** Essential controls up front; advanced filters, secondary settings and destructive actions in drawers, popovers or expandable sections. | review |
-| HIE-3 | **Signal over noise.** Separate sections with whitespace and weight before adding dividers or nested cards. | review |
+| HIE-3 | **Signal over noise.** Layout follows the content's density: no default three-column feature grid, no cards nested inside bordered cards. Separate sections with whitespace and weight before adding dividers. | review |
 | HIE-4 | **Clear affordances.** Interactive elements have hover states, a pointer cursor and a visible focus ring; static elements stay quiet. | review |
+| HIE-5 | **Right container for the job.** Multi-step workflows get a page, not a modal; desktop navigation stays visible, not hidden in a hamburger menu; nothing pops up on page load, and pop-ups never stack. | review |
 
 ### 9.8 Responsive layout
 | ID | Rule | Enforced by |
@@ -174,7 +177,7 @@ Copy these tables into `documentation/design-system/guardrails.md` and mark each
 ### 9.9 Motion and interaction
 | ID | Rule | Enforced by |
 |---|---|---|
-| MOT-1 | **Perceptual speed.** Press and toggle feedback under 100ms; UI transitions 150 to 250ms. | check |
+| MOT-1 | **Perceptual speed.** Press and toggle feedback under 100ms; UI transitions 150 to 250ms, never over 300ms. | check, scan |
 | MOT-2 | **Natural easing.** Never linear for UI movement: ease-out for entering, ease-in for exiting. | check, scan |
 | MOT-3 | **Cheap and interruptible.** Animate only `transform` and `opacity`, never `width`, `height`, `margin` or `all`; transitions can reverse mid-flight. | scan, review |
 | MOT-4 | **Reduced motion.** Under `prefers-reduced-motion: reduce`, movement becomes a short fade (`--motion-move` is 0); nothing flashes more than three times a second. | check (generated CSS), review |
@@ -183,8 +186,8 @@ Copy these tables into `documentation/design-system/guardrails.md` and mark each
 | ID | Rule | Enforced by |
 |---|---|---|
 | FRM-1 | **Single-column forms.** Fields sit side by side only when tightly paired (city and postal code, expiry and CVC). | review |
-| FRM-2 | **Smart validation.** Validate when a field loses focus; clear the error as soon as the input becomes valid. | review, test |
-| FRM-3 | **Action-specific labels.** Verb and noun ("Save changes", "Delete project"), never "OK", "Submit" or "Yes". | scan, review |
+| FRM-2 | **Smart validation.** Validate when a field loses focus, never while the user is still typing; clear the error as soon as the input becomes valid; a failed submit keeps everything the user entered. | review, test |
+| FRM-3 | **Action-specific labels.** Verb and noun ("Save changes", "Delete project"), never "OK", "Submit" or "Yes"; links say where they go, never "Click here". | scan, review |
 | FRM-4 | **Complete async states.** Loading skeletons, an actionable empty state, an error with retry, and submitting or disabled states for every data view (UI-2 in `14`). | review, screenshots |
 | FRM-5 | **Capped choices.** Top-level navigation and tab bars have 5 to 7 items at most, with sensible defaults. | review |
 
@@ -201,15 +204,16 @@ These were not in the base guidelines; each closes a gap seen in AI-built interf
 | ID | Rule | Enforced by |
 |---|---|---|
 | LAY-1 | **Layer scale.** Stacking uses the `layer` tokens in a fixed order (dropdown, sticky, overlay, modal, toast); no ad-hoc `z-index: 9999`. | check (order), review |
-| ICN-1 | **One icon set.** One family, one stroke width, sizes from the `icon` token (16, 20 or 24px); an icon-only button has an accessible name and a tooltip. | review |
-| CNT-1 | **Plain, sentence-case copy.** Sentence case for buttons, titles and menus; errors say what happened and how to fix it, never blame the user, and never show raw codes alone. | review |
-| CNT-2 | **Locale-aware formatting.** Numbers, currency, dates and times use the viewer's locale; truncated text shows in full on hover, focus or expansion. | review, test |
+| ICN-1 | **One icon set.** One SVG family, one stroke width, sizes from the `icon` token (16, 20 or 24px); never emoji (🚀, ✨, 🔥) as UI icons; an icon-only button has an accessible name and a tooltip. | scan, review |
+| CNT-1 | **Plain, specific copy.** Sentence case; say what the product does, with no buzzwords ("elevate", "supercharge", "seamless", "unleash", "next-generation", "revolutionise", "cutting-edge", "effortless", "empower", "world-class") and no filler subheadings. Errors say what happened and how to fix it, in a human voice: never blame the user ("You entered an invalid...") and never show a raw code ("Error 500") alone. | scan, review |
+| CNT-2 | **Locale-aware and never silently cut.** Numbers, currency, dates and times use the viewer's locale; critical text (names, amounts, errors) wraps rather than being truncated, and any truncated text shows in full on hover, focus or in a detail view. | review, test |
 | FBK-1 | **Safe destruction.** Destructive actions offer undo, or confirm with the item's name for things that cannot be undone. | review |
 | FBK-2 | **Toasts that can be read.** At least 5 seconds, paused on hover and focus, announced to screen readers; never the only place an error that needs action appears. | review |
 | LDG-1 | **Calm loading.** Skeletons match the final layout so nothing jumps; spinners appear only after about 300ms; space for media is reserved with `aspect-ratio`. | review |
 | INT-1 | **Nothing hover-only.** Information and actions reachable on hover are also reachable by tap and keyboard. | review |
+| INT-2 | **Native behaviour intact.** Paste works in password and one-time-code fields; the Back button returns to the previous view; links are real `<a href>` so Cmd or Ctrl-click opens a new tab; buttons are `<button>` (UI-3 in `14`). | scan, review |
 | DAT-1 | **Charts from tokens.** Chart colours come from `chart-*` tokens that pass 3:1 against the surface, series are labelled directly, and no meaning relies on colour alone. | review |
-| PRF-1 | **Font budget.** At most two families plus a monospace, subset where possible, loaded with `font-display: swap`. | review |
+| PRF-1 | **Font budget.** The two families of TYP-6 at most, subset where possible, loaded with `font-display: swap`. | review |
 
 **Exceptions** follow `14`, section 8: an ADR, or an `unslop-allow RAD-2: reason` comment on the line in code. Never loosen a limit quietly.
 
@@ -218,7 +222,7 @@ These were not in the base guidelines; each closes a gap seen in AI-built interf
 ## 10. Checks
 - `node tools/checks/design-check.mjs` proves the token rules above (exit 0 clean, 1 findings, 2 missing tokens). It runs in CI as `E-DS` (`05`) and is shown failing on a bad token before it is trusted (`05`, section 8).
 - `node tools/checks/design-check.mjs build` after every change to `tokens.json`; commit the generated files with it.
-- `node tools/checks/design-check.mjs scan --root <app source>` flags likely breaches in CSS and UI code: off-grid spacing (SPC-1), radii outside the tokens (RAD-2), `100vh` (RSP-4), linear easing (MOT-2), animated layout properties (MOT-3), decorative gradients (SRF-3) and vague button labels (FRM-3). It skips `hub/` and `documentation/`. It is pattern matching: confirm each finding before acting, and silence a real exception with `unslop-allow <ID>: reason`.
+- `node tools/checks/design-check.mjs scan --root <app source>` flags likely breaches in CSS and UI code: off-grid spacing (SPC-1), radii outside the tokens (RAD-2), `100vh` (RSP-4), linear easing (MOT-2), animated layout properties (MOT-3), decorative gradients (SRF-3) and vague action labels (FRM-3), transitions over 300ms (MOT-1), coloured glows (SRF-3), justified text and thin weights (TYP-7), emoji icons (ICN-1), buzzword copy (CNT-1), and blocked paste or links without `href` (INT-2). It skips `hub/` and `documentation/`. It is pattern matching: confirm each finding before acting, and silence a real exception with `unslop-allow <ID>: reason`.
 - The unslop scan's UI rules (`14`) catch raw colours, clickable `<div>`s and `useEffect` fetching.
 - Before a UI task is done: a screenshot of each changed screen in both themes and at a phone width (`11`), and the Reviewer's design findings answered.
 

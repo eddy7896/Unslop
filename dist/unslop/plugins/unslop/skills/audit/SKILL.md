@@ -16,7 +16,7 @@ Change nothing. This command reads, runs the scan and reports.
 2. **Rules.** Read `documentation/code_rules.md`. If it does not exist, use every rule in [14](references/14-unslop-rules.md) and say that the project has not adopted its rules yet (`/unslop:rules`). Skip rules marked not applicable.
 3. **Scan.** Run the project's `tools/checks/unslop-scan.mjs` if it exists, otherwise `scripts/unslop-scan.mjs` from this skill's folder, with `--root` set to the project and `--config tools/checks/unslop-config.json` if that file exists. Keep only findings inside the scope. Open each finding and mark it **confirmed** or **false positive**, with the reason.
 4. **Review.** Read the code in scope against the adopted rules the scan cannot see (layering, idempotency, transactions, N+1 queries, validation, DTOs, error envelopes, failure tests and so on), as [14, section 10](references/14-unslop-rules.md) describes. Report only what you can point to in a file. Do not guess about code you did not open.
-5. **Report**, most severe first, as a table: file and line, rule ID, what is wrong, **blocking** or **minor**. Then:
+5. **Report**, most severe first, as a table: file and line, rule ID, what is wrong, **blocking** or **minor**. Every confirmed rule violation is blocking ([14, section 10](references/14-unslop-rules.md)); minor is only for notes that break no rule. Then:
    - counts per area;
    - scan findings that were false positives, so the pattern can be improved in the kit;
    - **Not judged:** rules that cannot be checked from the code here (host settings, preview environments, deploy rollback) and anything you did not open.

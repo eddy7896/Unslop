@@ -67,7 +67,10 @@ export function check(tokens) {
   }
   const names = (t) => Object.keys(color[t] || {}).sort().join(',');
   for (const t of themes) if (t !== 'light' && names(t) !== names('light')) add('TOK-3', `color.${t}`, `theme "${t}" must define exactly the same colour names as "light"`);
-  if (color.dark?.bg && isColour(color.dark.bg) && luminance(color.dark.bg) === 0) add('SRF-6', 'color.dark.bg', 'use a near-black, not pure black, so elevation and text edges stay readable');
+  if (color.dark?.bg && isColour(color.dark.bg)) {
+    const l = luminance(color.dark.bg);
+    if (l < luminance('#0a0a0a') - 1e-6 || l > luminance('#161616') + 1e-6) add('SRF-6', 'color.dark.bg', 'use a charcoal canvas as light as #0A0A0A to #161616, never pure black');
+  }
   const pairs = color.contrast || [];
   for (const [fg, bg] of REQUIRED_PAIRS) if (color.light?.[fg] && color.light?.[bg] && !pairs.some((p) => p[0] === fg && p[1] === bg)) add('SRF-1', 'color.contrast', `the pair ${fg} on ${bg} must be listed`);
   for (const [fg, bg, min = 4.5] of pairs) {
@@ -87,6 +90,9 @@ export function check(tokens) {
   // Fonts and type (TOK-4, TYP-1, TYP-2, TYP-3)
   for (const [name, family] of Object.entries(tokens.font?.family || {})) if (!GENERIC.test(family)) add('TOK-4', `font.family.${name}`, 'needs a generic fallback such as sans-serif at the end');
   if (tokens.font && !tokens.font.license) add('TOK-4', 'font.license', 'record each font\'s licence, or "unverified"');
+  const families = Object.entries(tokens.font?.family || {});
+  const uiFamilies = families.filter(([, f]) => !/\b(monospace|ui-monospace)\b/.test(f));
+  if (uiFamilies.length > 1 || families.length > 2) add('TYP-6', 'font.family', `${families.length} families (${families.map(([k]) => k).join(', ')}); use one UI family plus an optional monospace`);
   for (const [name, s] of Object.entries(tokens.type || {})) {
     const p = `type.${name}`;
     if (!(s.size > 0)) { add('TYP-1', p, 'size is missing'); continue; }
@@ -94,6 +100,7 @@ export function check(tokens) {
     if (s.family && !tokens.font?.family?.[s.family]) add('TOK-4', p, `family "${s.family}" is not in font.family`);
     const floor = s.role === 'label' ? L.minLabel : L.minText;
     if (s.size < floor) add('TYP-1', p, `${s.size}px is below the ${floor}px floor`);
+    if (s.role === 'body' && (s.weight ?? 400) < 400) add('TYP-7', p, `body weight ${s.weight} is too thin; use 400 or more`);
     const ratio = s.line / s.size;
     if (s.role === 'heading' && !between(ratio, [1.1, 1.2])) add('TYP-3', p, `heading line height is ${ratio.toFixed(2)} times the size; use 1.1 to 1.2`);
     if (s.role === 'body' && !between(ratio, [1.45, 1.6])) add('TYP-3', p, `body line height is ${ratio.toFixed(2)} times the size; use 1.45 to 1.6`);
@@ -214,6 +221,11 @@ const SKIP_DIRS = new Set(['hub', 'documentation', 'node_modules', '.git', 'dist
 const STYLE = /\.(css|scss|sass|less|pcss)$/;
 const MARKUP = /\.(jsx|tsx|vue|svelte|html|astro)$/;
 const isTest = (p) => /(^|\/)(tests?|__tests__|e2e|spec|fixtures?)\//.test(p) || /\.(test|spec|stories)\.[^/]+$/.test(p);
+const ms = (text) => [...String(text).matchAll(/(\d*\.?\d+)(ms|s)\b/g)].map((m) => parseFloat(m[1]) * (m[2] === 's' ? 1000 : 1));
+// SRF-3: shadows may be black, white or grey; anything with a hue is a glow.
+const neutral = (c) => { const v = rgb(c); return !v || (Math.abs(v.r - v.g) < 8 && Math.abs(v.g - v.b) < 8); };
+// CNT-1: marketing filler that says nothing about the product.
+const BUZZ = /\b(elevat(e|es|ed|ing)|supercharg(e|es|ed|ing)|seamless(ly)?|unleash(es|ed|ing)?|next[- ]gen(eration)?|revolutioni[sz](e|es|ed|ing)|game[- ]chang(er|ing)|cutting[- ]edge|effortless(ly)?|empower(s|ed|ing)?|harness the power|world[- ]class|blazing(ly)?[- ]fast|unlock the power|take .{1,20} to the next level)\b/i;
 const px = (text) => [...String(text).matchAll(/(-?\d*\.?\d+)px\b/g)].map((m) => Math.abs(parseFloat(m[1])));
 
 export function scanRules(radii) {
@@ -225,14 +237,26 @@ export function scanRules(radii) {
       match: (line) => { const m = line.match(/border(?:-[a-z]+)*-radius\s*:\s*([^;}"']+)/i); return !!m && px(m[1]).some((v) => !allowed.has(v)); } },
     { id: 'RSP-4', files: [STYLE, MARKUP], message: '100vh jumps under mobile browser bars; use 100dvh',
       match: (line) => /\b100vh\b/.test(line) },
+    { id: 'MOT-1', files: [STYLE, MARKUP], message: 'transition longer than 300ms feels sluggish; use the motion tokens (150 to 250ms)',
+      match: (line) => { const m = line.match(/(?:transition|animation)(?:-duration)?\s*:([^;}"']*)/i); return !!m && !/\binfinite\b/.test(m[1]) && ms(m[1]).some((v) => v > 300); } },
     { id: 'MOT-2', files: [STYLE, MARKUP], message: 'linear easing on UI movement; use the enter (ease-out) or exit (ease-in) easing',
-      match: (line) => /(transition|animation)(-timing-function)?\s*:[^;]*\blinear\b/i.test(line) },
+      match: (line) => /(transition|animation)(-timing-function)?\s*:[^;]*\blinear\b/i.test(line) && !/\binfinite\b/.test(line) },
     { id: 'MOT-3', files: [STYLE, MARKUP], message: 'animating layout properties; animate only transform and opacity',
       match: (line) => /transition(-property)?\s*:[^;]*\b(all|width|height|margin(-[a-z]+)?|padding(-[a-z]+)?|top|left|right|bottom)\b/i.test(line) },
     { id: 'SRF-3', files: [STYLE, MARKUP], message: 'decorative gradient; use flat surfaces and the single accent',
       match: (line) => /\b(linear|radial|conic)-gradient\s*\(/i.test(line) && !/repeating-/.test(line) },
-    { id: 'FRM-3', files: [MARKUP], message: 'vague button label; use a verb and a noun such as "Save changes"',
-      match: (line) => /<(button|Button)\b[^>]*>\s*(OK|Ok|Okay|Submit|Yes|No|Confirm)\s*</.test(line) },
+    { id: 'SRF-3', files: [STYLE, MARKUP], message: 'coloured glow or coloured shadow; use the neutral elevation tokens',
+      match: (line) => { const m = line.match(/(?:box|text)-shadow\s*:([^;}"']*)/i); return !!m && /\b0\s+0\s+\d+px/.test(m[1]) && [...m[1].matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi)].some((c) => !neutral(c[0])); } },
+    { id: 'TYP-7', files: [STYLE, MARKUP], message: 'justified text or thin weight; left-align text and keep body weight at 400 or more',
+      match: (line) => /text-align\s*:\s*justify\b/i.test(line) || /font-weight\s*:\s*(100|200|300|thin|light)\b/i.test(line) },
+    { id: 'ICN-1', files: [MARKUP], message: 'emoji used as an icon; use the project\'s SVG icon set',
+      match: (line) => /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u.test(line) },
+    { id: 'CNT-1', files: [MARKUP], message: 'buzzword copy; say plainly what the product does',
+      match: (line) => BUZZ.test(line.replace(/<[^>]*>/g, ' ')) },
+    { id: 'FRM-3', files: [MARKUP], message: 'vague action label; use a verb and a noun such as "Save changes"',
+      match: (line) => /<(button|Button)\b[^>]*>\s*(OK|Ok|Okay|Submit|Yes|No|Confirm)\s*</.test(line) || /<(a|Link)\b[^>]*>\s*(click here|here|read more)\s*</i.test(line) },
+    { id: 'INT-2', files: [MARKUP], message: 'breaks native behaviour (blocked paste, or a link without href); allow paste and use a real <a href>',
+      match: (line) => /on[Pp]aste\s*=\s*["{][^"}]*(preventDefault|return false)/.test(line) || /<a\b(?![^>]*\bhref\s*=)[^>]*\b(onClick|@click|on:click)\s*=/.test(line) },
   ];
 }
 

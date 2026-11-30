@@ -44,6 +44,7 @@ test('SRF-1: a weak pair fails in either theme; core pairs are required; translu
 test('SRF-3, SRF-6 and TYP-5: one accent, no pure black, three text tiers', () => {
   assert.deepEqual(only((t) => { t.color.light.accent = '#0b6e5b'; t.color.dark.accent = '#3fc8a6'; }), ['SRF-3']);
   assert.ok(only((t) => { t.color.dark.bg = '#000000'; }).includes('SRF-6'));
+  assert.ok(only((t) => { t.color.dark.bg = '#2a2b33'; }).includes('SRF-6'), 'a canvas lighter than #161616 is not charcoal');
   assert.ok(only((t) => { t.color.light['text-muted'] = '#666666'; t.color.dark['text-muted'] = '#999999'; }).includes('TYP-5'));
   assert.ok(only((t) => { const c = t.color.contrast.find((p) => p[0] === 'text-secondary'); c[2] = 3; }).includes('TYP-5'));
 });
@@ -55,6 +56,11 @@ test('TYP-1 to TYP-3: sizes, tracking and line heights by role', () => {
   assert.deepEqual(only((t) => { t.type.h2.line = 32; }), ['TYP-3']);
   assert.deepEqual(only((t) => { t.type.body.line = 20; }), ['TYP-3']);
   assert.deepEqual(only((t) => { delete t.type.small.role; }), ['TYP-3']);
+});
+
+test('TYP-6 and TYP-7: one UI family plus mono, no thin body text', () => {
+  assert.deepEqual(only((t) => { t.font.family.display = "'Space Grotesk', Inter, sans-serif"; }), ['TYP-6']);
+  assert.deepEqual(only((t) => { t.type.body.weight = 300; }), ['TYP-7']);
 });
 
 test('RAD-2: exactly four radius tokens within their ranges', () => {
@@ -122,11 +128,23 @@ test('the code scan flags each pattern once, honours a reasoned allow, and skips
     '/* unslop-allow RSP-4: legacy embed that sets its own height */',
     '.g { height: 100vh; }',
     '.h { margin: 6px; } /* unslop-allow SPC-1 */',
+    '.i { transition: opacity 400ms ease-out; }',
+    '.j { box-shadow: 0 0 24px rgba(139, 92, 246, 0.6); }',
+    '.k { text-align: justify; }',
+    '.spin { animation: spin 1s linear infinite; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1); }',
   ].join('\n'));
-  writeFileSync(join(root, 'src', 'Form.tsx'), 'export const F = () => <button type="submit">Submit</button>;\nexport const G = () => <button>Save changes</button>;\n');
+  writeFileSync(join(root, 'src', 'Form.tsx'), [
+    'export const F = () => <button type="submit">Submit</button>;',
+    'export const G = () => <button>Save changes</button>;',
+    'export const H = () => <h1>🚀 Ship faster</h1>;',
+    'export const I = () => <p>Supercharge your workflow</p>;',
+    'export const J = () => <a onClick={open}>Pricing</a>;',
+    'export const K = () => <input type="password" onPaste={(e) => e.preventDefault()} />;',
+    'export const L = () => <a href="/docs">Read the setup guide</a>;',
+  ].join('\n'));
   writeFileSync(join(root, 'hub', 'index.html'), '<style>.x{padding:10px}</style>');
   const found = scan(root, sample()).map((f) => `${f.rule} ${f.path}`).sort();
-  assert.deepEqual(found, ['SPC-1 src/app.css:1', 'RAD-2 src/app.css:2', 'RSP-4 src/app.css:3', 'MOT-2 src/app.css:4', 'MOT-3 src/app.css:5', 'SRF-3 src/app.css:6', 'ALLOW src/app.css:10', 'FRM-3 src/Form.tsx:1'].sort());
+  assert.deepEqual(found, ['SPC-1 src/app.css:1', 'RAD-2 src/app.css:2', 'RSP-4 src/app.css:3', 'MOT-2 src/app.css:4', 'MOT-3 src/app.css:5', 'SRF-3 src/app.css:6', 'ALLOW src/app.css:10', 'FRM-3 src/Form.tsx:1', 'MOT-1 src/app.css:11', 'SRF-3 src/app.css:12', 'TYP-7 src/app.css:13', 'ICN-1 src/Form.tsx:3', 'CNT-1 src/Form.tsx:4', 'INT-2 src/Form.tsx:5', 'INT-2 src/Form.tsx:6'].sort());
 });
 
 test('the command line exits 0, 1 or 2', () => {

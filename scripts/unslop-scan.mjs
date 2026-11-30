@@ -16,26 +16,48 @@ const TS = /\.(m?tsx?|cts)$/;
 const UI = /\.(jsx|tsx|vue|svelte)$/;
 const ENV = /(^|\/)\.env(\.[\w-]+)?$/;
 const CI_FILE = /(^|\/)(\.github\/workflows\/[^/]+\.ya?ml|\.gitlab-ci\.ya?ml|Dockerfile[^/]*|bitbucket-pipelines\.ya?ml)$/;
+const TSCONFIG = /(^|\/)tsconfig[\w.-]*\.json$/;
+const MONEY = /\b\w*(price|amount|total|cost|balance|fee|subtotal)\w*/i;
 const CLI_DIRS = /^(scripts|tools|bin)\//;
 const isTest = (p) => /(^|\/)(tests?|__tests__|e2e|spec|fixtures?)\//.test(p) || /\.(test|spec)\.[^/]+$/.test(p);
 const window = (lines, i, n) => lines.slice(i, i + n).join('\n');
+const either = (...res) => ({ test: (p) => res.some((re) => re.test(p)) });
+const DB_CALL = /\bawait\s+(?:this\.)?(?:prisma|db|knex|sql|pool|client|repo\w*|\w+Repository|\w+Model)\b[\w.]*\s*[.(`]|\b(?:cursor\.execute|session\.(?:query|execute|get))\s*\(/;
 
 // appOnly: skipped in test files. skip: paths the rule does not apply to.
 export const RULES = [
   { id: 'BE-2', files: JS, appOnly: true, message: 'fetch() with no timeout signal nearby; add AbortSignal.timeout() or a shared client with a timeout',
     match: (line, lines, i) => /(^|[^.\w])fetch\s*\(/.test(line) && !/\bsignal\b/.test(window(lines, i, 8)) },
+  { id: 'BE-5', files: CODE, appOnly: true, message: 'database call inside a loop (N+1); use a join, a batch query or eager loading',
+    match: (line, lines, i) => /(^|[^.\w])(for|while)\s*\(|^\s*for\s+\w+.*\bin\b.*:\s*$|\.forEach\s*\(|\.map\s*\(\s*async\b/.test(line) && DB_CALL.test(window(lines, i + 1, 6)) },
+  { id: 'BE-7', files: JS, appOnly: true, message: 'list query with no page size; add take/limit with a server-side maximum',
+    match: (line, lines, i) => (/\.findMany\s*\(/.test(line) && !/\b(take|first|last)\s*:/.test(window(lines, i, 10)))
+      || (/\.find\(\s*(\{\s*\})?\s*\)/.test(line) && /\b(collection|Model|model|db)\b/.test(line) && !/\.limit\s*\(/.test(window(lines, i, 3))) },
+  { id: 'API-3', files: JS, appOnly: true, message: 'error returned with 200 OK; send the matching 4xx or 5xx status in the error envelope',
+    match: (line) => /\.status\(\s*200\s*\)[^;]*\berrors?\b/.test(line) || /(^|[^.\w])res\.(json|send)\(\s*\{\s*errors?\s*:/.test(line) },
+  { id: 'API-8', files: either(CODE, /\.sql$/), appOnly: true, message: 'money as a floating-point number; store integer minor units (cents, paise) with a currency code',
+    match: (line) => (MONEY.test(line) && new RegExp(MONEY.source + '\\s*[:=]\\s*(parseFloat\\(|\\d+\\.\\d+\\b)', 'i').test(line))
+      || new RegExp(MONEY.source + '\\s+(float|double( precision)?|real)\\b', 'i').test(line) },
   { id: 'BE-6', files: CODE, appOnly: true, message: 'SELECT * fetches every column; list the columns you need',
     match: (line) => /\bselect\s+\*\s+from\b/i.test(line) },
   { id: 'BE-9', files: JS, appOnly: true, skip: CLI_DIRS, message: 'console logging in application code; use the structured logger',
     match: (line) => /\bconsole\.(log|debug|info)\s*\(/.test(line) },
   { id: 'CODE-1', files: TS, message: 'type check switched off (any or @ts-ignore); type it properly',
     match: (line) => /@ts-(ignore|nocheck)\b/.test(line) || /(:\s*any\b(?!\w)|\bas\s+any\b|<any>)/.test(line) },
+  { id: 'CODE-1', files: TSCONFIG, message: 'strict type checking switched off in tsconfig; keep strict and noUncheckedIndexedAccess on',
+    match: (line) => /"(strict|noUncheckedIndexedAccess|strictNullChecks|noImplicitAny)"\s*:\s*false/.test(line) },
   { id: 'SEC-3', files: CODE, message: 'query or command built from a string with input in it; use parameters',
     match: (line) => /\b(query|execute|exec|execSync|raw|queryRaw|queryRawUnsafe|executeRaw|executeRawUnsafe)\s*\(\s*`[^`]*\$\{/.test(line)
       || /["'`]\s*(select|insert|update|delete)\b[^"'`]*["'`]\s*\+/i.test(line)
       || /\bexecute\s*\(\s*f["']/.test(line) },
   { id: 'SEC-4', files: { test: (p) => CODE.test(p) || ENV.test(p) }, message: 'secret-looking value under a public client prefix; keep it server-side',
     match: (line) => /\b(NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP)_[A-Z0-9_]*(SECRET|PRIVATE|SERVICE_ROLE|PASSWORD)/.test(line) },
+  { id: 'SEC-8', files: JS, appOnly: true, message: 'cookie set without HttpOnly, Secure and SameSite; set all three on session cookies',
+    match: (line, lines, i) => /\b(res\.cookie|cookies\(\)\.set|cookies\.set|setCookie)\s*\(|['"]Set-Cookie['"]/i.test(line)
+      && !['httponly', 'secure', 'samesite'].every((f) => window(lines, i, 8).toLowerCase().includes(f)) },
+  { id: 'SEC-9', files: CODE, appOnly: true, message: 'upload checked by file name extension; check the content (magic bytes) and cap the size',
+    match: (line) => /\b(originalname|originalFilename|filename|file\.name)\b[^\n]*(\.endsWith\s*\(|\bextname\s*\(|\.split\(\s*['"]\.['"]\s*\)\.pop)/.test(line)
+      || /\bextname\s*\(\s*\w*\.?(originalname|originalFilename|filename|name)\b/.test(line) },
   { id: 'SEC-5', files: JS, appOnly: true, message: 'renders raw HTML; sanitise it first or render text',
     match: (line) => /dangerouslySetInnerHTML|\.(inner|outer)HTML\s*=|\bv-html\s*=|\{@html\s/.test(line) },
   { id: 'UI-1', files: UI, appOnly: true, message: 'hard-coded colour; use a design token',

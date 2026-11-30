@@ -14,7 +14,7 @@ The rule catalogue is [14](references/14-unslop-rules.md). The project's copy is
 
 **If the project's copy does not exist yet:**
 1. Read the project brief, the architecture and the accepted ADRs, so you know whether the project has a UI, a database, a public API, payments, uploads and so on.
-2. Write `documentation/code_rules.md` with one table per area from [14](references/14-unslop-rules.md) (BE, API, CODE, UI, SEC, CI). Columns: ID, rule in one line, status, enforced by (the actual tool or command in this project, or "review"), and reason or ADR.
+2. Write `documentation/code_rules.md` with one table per area from [14](references/14-unslop-rules.md) (BE, API, CODE, UI, SEC, CI). Columns: ID, rule in one line, status, enforced by (the actual tool or command in this project, or "review"), and reason or ADR. End it with the "Don'ts at a glance" list from [14, section 11](references/14-unslop-rules.md), leaving out lines for rules that are not applicable.
 3. Status is **adopted**, **adapted** (name the project's tool, for example "Pydantic" for API-2) or **not applicable** (say why, for example "no user interface"). Never drop a rule silently.
 4. A rule that needs an architecture choice (BE-1 layering, API-1 contract source, BE-10 queues, CI-5 migrations, SEC-1 auth middleware) points to the ADR that decides it. If there is none, propose one with status **Proposed** ([03](references/03-adr-templates.md)) and ask the owner.
 5. Add a "Rules" line to `AGENTS.md` that links `code_rules.md` and says to follow it in every change.

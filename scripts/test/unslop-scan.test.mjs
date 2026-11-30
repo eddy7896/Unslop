@@ -22,6 +22,16 @@ const rulesFound = (files, config) => scan(repo(files), config).map((f) => f.rul
 // [rule, file, bad line, corrected line]
 const CASES = [
   ['BE-2', 'src/a.ts', 'const r = await fetch(url);', 'const r = await fetch(url, { signal: AbortSignal.timeout(5000) });'],
+  ['BE-5', 'src/orders.ts', 'for (const id of ids) {\n  const o = await db.order.findUnique({ where: { id } });\n}', 'const orders = await db.order.findMany({ where: { id: { in: ids } }, take: 100 });'],
+  ['BE-5', 'src/orders.py', 'for oid in ids:\n    rows = cursor.execute("SELECT id FROM orders WHERE id = %s", (oid,))', 'rows = cursor.execute("SELECT id FROM orders WHERE id = ANY(%s)", (ids,))'],
+  ['BE-7', 'src/list.ts', 'const users = await prisma.user.findMany({ where: { active: true } });', 'const users = await prisma.user.findMany({ where: { active: true }, take: PAGE_SIZE });'],
+  ['API-3', 'src/route.ts', 'return res.status(200).json({ error: "Not found" });', 'return res.status(404).json(problem(404, "Order not found"));'],
+  ['API-3', 'src/route2.js', 'res.json({ error: "bad input" });', 'res.status(400).json(problem(400, "Bad input"));'],
+  ['API-8', 'src/cart.ts', 'const totalPrice = 19.99;', 'const totalPriceCents = 1999;'],
+  ['API-8', 'db/001_orders.sql', '  amount FLOAT NOT NULL,', '  amount_minor BIGINT NOT NULL,'],
+  ['SEC-8', 'src/auth.ts', 'res.cookie("sid", token, { maxAge: DAY });', 'res.cookie("sid", token, { httpOnly: true, secure: true, sameSite: "lax", maxAge: DAY });'],
+  ['SEC-9', 'src/upload.ts', 'if (!file.originalname.endsWith(".png")) throw new BadRequest();', 'if ((await fileTypeFromBuffer(file.buffer))?.mime !== "image/png") throw new BadRequest();'],
+  ['CODE-1', 'tsconfig.json', '    "strict": false,', '    "strict": true,'],
   ['BE-6', 'src/repo.py', 'cur.execute("SELECT * FROM users WHERE id = %s", (uid,))', 'cur.execute("SELECT id, name FROM users WHERE id = %s", (uid,))'],
   ['BE-9', 'src/a.js', 'console.log("user", user);', 'logger.info({ userId: user.id }, "user loaded");'],
   ['CODE-1', 'src/a.ts', 'const x: any = load();', 'const x: Order = load();'],

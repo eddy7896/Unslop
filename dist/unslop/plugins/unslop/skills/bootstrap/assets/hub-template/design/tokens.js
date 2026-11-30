@@ -2,7 +2,7 @@
 window.UNSLOP_TOKENS = {
   "meta": {
     "name": "Sample",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "status": "proposed",
     "owner": "{{DESIGN_OWNER}}",
     "updated": "2026-11-30",
@@ -161,11 +161,10 @@ window.UNSLOP_TOKENS = {
     ]
   },
   "font": {
-    "import": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap",
-    "license": "Inter, Space Grotesk and JetBrains Mono: SIL Open Font License 1.1 (check before release)",
+    "import": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "license": "Inter and JetBrains Mono: SIL Open Font License 1.1 (check before release)",
     "family": {
       "sans": "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
-      "display": "'Space Grotesk', Inter, system-ui, sans-serif",
       "mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
     },
     "weight": {
@@ -181,7 +180,7 @@ window.UNSLOP_TOKENS = {
       "size": 48,
       "line": 54,
       "weight": 700,
-      "family": "display",
+      "family": "sans",
       "tracking": -0.025
     },
     "h1": {
@@ -189,7 +188,7 @@ window.UNSLOP_TOKENS = {
       "size": 32,
       "line": 38,
       "weight": 700,
-      "family": "display",
+      "family": "sans",
       "tracking": -0.02
     },
     "h2": {

@@ -184,7 +184,7 @@ The rule catalogue is ${ref('14')}. The project's copy is \`documentation/code_r
 
 **If the project's copy does not exist yet:**
 1. Read the project brief, the architecture and the accepted ADRs, so you know whether the project has a UI, a database, a public API, payments, uploads and so on.
-2. Write \`documentation/code_rules.md\` with one table per area from ${ref('14')} (BE, API, CODE, UI, SEC, CI). Columns: ID, rule in one line, status, enforced by (the actual tool or command in this project, or "review"), and reason or ADR.
+2. Write \`documentation/code_rules.md\` with one table per area from ${ref('14')} (BE, API, CODE, UI, SEC, CI). Columns: ID, rule in one line, status, enforced by (the actual tool or command in this project, or "review"), and reason or ADR. End it with the "Don'ts at a glance" list from ${ref('14', '11')}, leaving out lines for rules that are not applicable.
 3. Status is **adopted**, **adapted** (name the project's tool, for example "Pydantic" for API-2) or **not applicable** (say why, for example "no user interface"). Never drop a rule silently.
 4. A rule that needs an architecture choice (BE-1 layering, API-1 contract source, BE-10 queues, CI-5 migrations, SEC-1 auth middleware) points to the ADR that decides it. If there is none, propose one with status **Proposed** (${ref('03')}) and ask the owner.
 5. Add a "Rules" line to \`AGENTS.md\` that links \`code_rules.md\` and says to follow it in every change.
@@ -364,7 +364,7 @@ Change nothing. This command reads, runs the scan and reports.
 2. **Rules.** Read \`documentation/code_rules.md\`. If it does not exist, use every rule in ${ref('14')} and say that the project has not adopted its rules yet (\`/unslop:rules\`). Skip rules marked not applicable.
 3. **Scan.** Run the project's \`tools/checks/unslop-scan.mjs\` if it exists, otherwise \`scripts/unslop-scan.mjs\` from this skill's folder, with \`--root\` set to the project and \`--config tools/checks/unslop-config.json\` if that file exists. Keep only findings inside the scope. Open each finding and mark it **confirmed** or **false positive**, with the reason.
 4. **Review.** Read the code in scope against the adopted rules the scan cannot see (layering, idempotency, transactions, N+1 queries, validation, DTOs, error envelopes, failure tests and so on), as ${ref('14', '10')} describes. Report only what you can point to in a file. Do not guess about code you did not open.
-5. **Report**, most severe first, as a table: file and line, rule ID, what is wrong, **blocking** or **minor**. Then:
+5. **Report**, most severe first, as a table: file and line, rule ID, what is wrong, **blocking** or **minor**. Every confirmed rule violation is blocking (${ref('14', '10')}); minor is only for notes that break no rule. Then:
    - counts per area;
    - scan findings that were false positives, so the pattern can be improved in the kit;
    - **Not judged:** rules that cannot be checked from the code here (host settings, preview environments, deploy rollback) and anything you did not open.
