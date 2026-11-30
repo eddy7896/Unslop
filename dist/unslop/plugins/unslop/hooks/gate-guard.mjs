@@ -2,6 +2,7 @@
 // Enforces the bootstrap gates (00, section 4; 08, section 9) as Claude Code hooks. Zero dependencies.
 //   gate-guard.mjs prompt   UserPromptSubmit: notes whether the owner's latest message approves a gate,
 //                           and turns the force stop (/unslop:stop) on or off.
+//   gate-guard.mjs answer   PostToolUse (AskUserQuestion): notes an approval the owner selected on a question card.
 //   gate-guard.mjs stop     SubagentStop: records which of this plugin's agents finished.
 //   gate-guard.mjs pre      PreToolUse: denies writes and commands the current phase does not allow,
 //                           every action of this plugin's agents while the force stop is on,
@@ -86,7 +87,7 @@ function checkRollback(input, ours, root) {
   if (!restore && !revert) return;
   if (ours) deny('agents may not roll back, revert or hard-reset. Report to the Lead; only the owner decides a rollback (/unslop:rollback).');
   if (revert && !existsSync(join(root, STATE))) return; // Not an Unslop project: leave ordinary git alone.
-  if (!existsSync(approvalFile(input.session_id))) deny('a rollback changes files back and needs the owner\'s approval. Show the preview, then wait for the owner to reply "proceed" (/unslop:rollback).');
+  if (!existsSync(approvalFile(input.session_id))) deny('a rollback changes files back and needs the owner\'s approval. Show the preview, then ask with a question card whose question names the rollback (/unslop:rollback).');
 }
 
 // An agent that repeats the same call, or keeps going far past a normal task, is stopped and must report back.
@@ -125,7 +126,7 @@ function checkTierOrder(input) {
   const stage = STAGES[role];
   if (!stage) return;
   const fixes = since.filter((r) => r === 'fixer').length;
-  if (role === 'fixer' && fixes >= MAX_FIXES && !existsSync(approvalFile(input.session_id))) deny(`${fixes} fix attempts have not made the checks pass. Stop and ask the owner; a third fix needs their "proceed" in their latest message (13, section 3).`);
+  if (role === 'fixer' && fixes >= MAX_FIXES && !existsSync(approvalFile(input.session_id))) deny(`${fixes} fix attempts have not made the checks pass. Stop and ask the owner; a third fix needs their approval on a question card that names the fix (13, section 3).`);
   const missing = Object.entries(stage[1]).filter(([, done]) => !done).map(([name]) => name);
   if (missing.length) deny(`${stage[0]} cannot start until ${missing.join(' and ')} finished for this task (13, section 3).`);
 }
@@ -257,7 +258,7 @@ function checkStateWrite(input, root) {
   if (added === 0) return;
   if (added > 1) throw new Error('only one gate can pass at a time');
   const marker = approvalFile(input.session_id);
-  if (!existsSync(marker)) throw new Error(`gate ${GATES[before.length]} needs the owner's approval in their latest message (for example "proceed")`);
+  if (!existsSync(marker)) throw new Error(`gate ${GATES[before.length]} needs the owner's approval in their latest message (a question card that names the gate; 07, section 6)`);
   rmSync(marker); // One approval passes one gate.
 }
 
@@ -289,11 +290,24 @@ function checkBash(command, n, root, base) {
   return null;
 }
 
+// An approval selected on a question card (07, section 6). Only the answer the tool returned counts, the card must
+// name what is being approved, and the selected label must be an approval and nothing else.
+const APPROVABLE = /\b(gate|roll ?back|restore|revert|fix)\b/i;
+const APPROVAL_LABEL = /^(proceed|approve|confirm)$/i;
+function cardApproval(response) {
+  const answers = response && typeof response === 'object' ? response.answers : null;
+  if (!answers || typeof answers !== 'object') return null;
+  const entries = Object.entries(answers);
+  if (!entries.length) return null;
+  return entries.some(([question, answer]) => APPROVABLE.test(question) && APPROVAL_LABEL.test(String(answer).replace(/\s*\(recommended\)\s*$/i, '').trim()));
+}
+
 function pre(input) {
   const agent = String(input.agent_type || '');
   const ours = agent.startsWith(PLUGIN_PREFIX);
   checkHalt(input, ours);
   if (ours) checkLoop(input);
+  if (input.tool_name === 'AskUserQuestion' && Object.keys(input.tool_input?.answers || {}).length) deny('a question card must not arrive with its answer filled in. Ask again without answers and let the owner choose.');
   if (!WRITE_TOOLS.has(input.tool_name)) return;
   checkRollback(input, ours, process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
   if (ours) checkRole(agent.slice(PLUGIN_PREFIX.length), input);
@@ -342,6 +356,15 @@ function main() {
       else if (stop) rmSync(haltFile(input.session_id), { force: true });
       const marker = approvalFile(input.session_id);
       if (isApproval(input.prompt)) writeFileSync(marker, new Date().toISOString());
+      else rmSync(marker, { force: true });
+      return;
+    }
+    if (mode === 'answer') {
+      if (input.tool_name !== 'AskUserQuestion' || input.agent_id || String(input.agent_type || '').startsWith(PLUGIN_PREFIX)) return;
+      const approved = cardApproval(input.tool_response);
+      if (approved === null) return;
+      const marker = approvalFile(input.session_id);
+      if (approved) writeFileSync(marker, new Date().toISOString());
       else rmSync(marker, { force: true });
       return;
     }

@@ -7,7 +7,7 @@ Last updated: 2026-11-30. Unslop is published by Easyio Technologies.
 ## What stays on your machine
 | Data | Purpose | Where | How long |
 |---|---|---|---|
-| Your latest prompt is read, not saved. A timestamp is kept if it approves a gate. | approve a gate or a rollback | the plugin data folder | until your next message, or until the approval is used |
+| Your latest prompt and your answers on question cards are read, not saved. A timestamp is kept if one is an approval. | approve a gate or a rollback | the plugin data folder | until your next message, or until the approval is used |
 | The reason typed after `/unslop:stop` (first 200 characters) | force stop | the plugin data folder | until `/unslop:stop resume` |
 | Names of the Unslop agents that finished | keep task stages in order | the plugin data folder | until you delete the folder |
 | Hashes of an Unslop agent's tool calls | detect loops | the plugin data folder | until that agent finishes; left behind if it is interrupted |

@@ -33,12 +33,13 @@ function frontmatter(fields) {
   return `---\n${lines.join('\n')}\n---\n\n`;
 }
 
+const ASK = `**Asking the owner:** every question or decision is an \`AskUserQuestion\` card, never a question in prose and never a request to type a reply. Use one short, plain question, four options (the tool adds "Other"), and your recommendation first, labelled "(Recommended)". For a gate, rollback or extra-fix approval, name it in the question and label the approving option \`Proceed\`. Without the tool, number the four options so the owner replies with one number.\n\n`;
 const paths = `Files for this skill are in \`\${CLAUDE_SKILL_DIR}\`. In the text below, a two-digit name such as \`09\` means the file with that number in \`references/\`, and \`hub-template/\` means \`assets/hub-template/\`.\n\n`;
 
 function writeSkill(root, name, { meta, body, references }) {
   const dir = join(root, 'skills', name);
   mkdirSync(join(dir, 'references'), { recursive: true });
-  writeFileSync(join(dir, 'SKILL.md'), frontmatter(meta) + paths + body);
+  writeFileSync(join(dir, 'SKILL.md'), frontmatter(meta) + paths + ASK + body);
   for (const n of references) cpSync(join(KIT, byNumber(n)), join(dir, 'references', byNumber(n)));
   return dir;
 }
@@ -268,13 +269,13 @@ Show its \`git log --oneline -10 -- <path>\`, and the checkpoints whose version 
   {
     name: 'rollback',
     hint: '<checkpoint | before <agent> | task ID | commit>',
-    summary: 'put files or commits back to an earlier point after showing exactly what changes; needs the owner\'s "proceed"',
+    summary: 'put files or commits back to an earlier point after showing exactly what changes; needs the owner\'s approval',
     description: 'Roll back to a checkpoint, to before an agent ran, or undo a task\'s commits, after a preview and the owner\'s approval. The rollback can itself be undone.',
     references: ['06', '07', '08', '13'],
     scripts: ['unslop-checkpoint'],
     body: () => `# Roll back
 
-The owner typed this command to undo work. Nothing changes until they approve the preview. In Claude Code the plugin's hook refuses a restore or a revert until the owner's latest message says "proceed", and never lets an Unslop agent roll back.
+The owner typed this command to undo work. Nothing changes until they approve the preview. In Claude Code the plugin's hook refuses a restore or a revert until the owner approves the rollback (a question card, or a typed "proceed"), and never lets an Unslop agent roll back.
 
 The checkpoint tool is \`node "\${CLAUDE_SKILL_DIR}/scripts/unslop-checkpoint.mjs"\`, run from the project root (see \`/unslop:recall\`).
 
@@ -299,7 +300,7 @@ Show, in under 15 lines:
 - what will be lost: nothing, because a safety checkpoint is saved first, or say exactly what if that is not so;
 - what happens to the task in the plan.
 
-Then ask the owner to reply **proceed**. Any other reply means do nothing.
+Then ask with a question card such as *Run this rollback?* with \`Proceed\`, \`Choose another target\`, \`Show one file first\` and \`Cancel\`. Any answer but \`Proceed\` means do nothing.
 
 ## 4. Roll back
 Run the restore or the reverts. If a revert conflicts, run \`git revert --abort\`, change nothing else, and report the conflicting files.

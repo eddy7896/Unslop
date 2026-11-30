@@ -67,7 +67,7 @@ The bootstrap spans several sessions, and an agent can lose its context in any o
 
 ```json
 {
-  "kitVersion": "0.20.0",
+  "kitVersion": "0.21.0",
   "phase": "1",
   "gate": "2",
   "gateStatus": "working | waiting-for-owner",
@@ -93,7 +93,8 @@ The bootstrap spans several sessions, and an agent can lose its context in any o
 | 4 | also `tools/`, `evals/`, tests, `package.json`, lockfiles, `.gitignore`, `.env.example` | installs allowed; no pushes or pull requests |
 | 5 | also `.github/`, `CODEOWNERS` | pushes and pull requests allowed |
 
-- A gate passes only when the owner's **latest message** is short (under 200 characters), contains "proceed", "confirmed", "approve" or "approved", and has no negative word such as "not" or "wait". Each approval passes one gate, and a later message withdraws an unused one.
+- A gate passes when the owner selects `Proceed`, `Approve` or `Confirm` on a question card that names the gate (`07`, section 6). A card on which Claude pre-filled an answer is refused, and a plugin agent's card never counts.
+- A typed approval also works: the owner's **latest message** is short (under 200 characters), contains "proceed", "confirmed", "approve" or "approved", and has no negative word such as "not" or "wait". Each approval passes one gate, and a later message withdraws an unused one.
 - The state file must stay consistent (gates in order, phase matching the gates passed), and passed gates cannot be changed. Shell commands cannot modify it.
 - Shell checks are pattern matching, not a sandbox: a determined workaround can get past them. Files outside the project are not restricted.
 - Before the state file exists, the guard is inactive. If the file is corrupt, the guard blocks everything until a person repairs it.

@@ -58,10 +58,17 @@ Next: {{the next task, or the question that blocks it}}
 Keep it under 15 lines. Lead with the result, not the process. Between stages, write only what the `chatDetail` preference allows. Never drop **Not verified**, **Owner actions** or anything blocked.
 
 ## 6. Asking the user
+Every question and every decision for the owner is a **question card** they answer by selecting, so they never have to retype a question or an answer. This applies in every phase, command and report. It covers gates, interview questions, design directions, rollbacks and what to do next.
+- Ask with the question tool (`AskUserQuestion` in Claude Code). Never end a message with a question written in prose, and never ask the owner to type a reply such as "proceed".
+- **Simple words.** One decision per question, in one short sentence. Put the detail needed to decide above the card or in the option descriptions.
+- **Four options.** Give four real, different choices; the tool allows no more and adds "Other" itself. When there are only two obvious answers, use real next moves for the rest, such as "Explain first", "Show the details" or "Wait". When there are more than four, group them or ask in two steps.
+- **Recommend one.** Put it first, end its label with "(Recommended)", and say in its description why. Say what each option costs.
+- Batch related questions, at most four on one card.
+- Only subagents cannot ask: they report to the Lead, who asks.
+- **Approvals** (a gate, a rollback, a third fix): name it in the question with the word "gate", "rollback" or "fix", and label the approving option exactly `Proceed`, `Approve` or `Confirm`, plus "(Recommended)" only if you recommend it. For example: *Pass gate 2?* with `Proceed (Recommended)`, `Request changes`, `Explain first`, `Wait`. Never fill in an answer yourself.
+- If the question tool is not available, show the same four options as a numbered list with the recommendation, so the owner replies with one number. An approval then needs the typed word "proceed".
 - Ask only what changes what you do next and what you cannot decide from the documents or sensible defaults.
-- Use plain words, offer 2 to 4 options with a recommendation, and say what each option costs.
-- Batch related questions; never more than four at once.
-- When the user answers, write the answer into the ADR or plan the same session.
+- When the owner answers, write the answer into the ADR or plan the same session.
 
 ## 7. Memory and continuity
 - Chat is not a record. Decisions go to ADRs; progress goes to the plan and gate documents; lessons go to `system_memory.md`; stable user preferences go to the agent's memory facility if one exists.

@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Files for this skill are in `${CLAUDE_SKILL_DIR}`. In the text below, a two-digit name such as `09` means the file with that number in `references/`, and `hub-template/` means `assets/hub-template/`.
 
+**Asking the owner:** every question or decision is an `AskUserQuestion` card, never a question in prose and never a request to type a reply. Use one short, plain question, four options (the tool adds "Other"), and your recommendation first, labelled "(Recommended)". For a gate, rollback or extra-fix approval, name it in the question and label the approving option `Proceed`. Without the tool, number the four options so the owner replies with one number.
+
 # Design system
 
 Everything you need is in [15](references/15-design-system.md): read it first. The starting files are in `assets/design-template/` in this skill's folder: `tokens.json`, the generated `tokens.css` and `tokens.js`, `logo/` and `artboards/index.html`. The check is `scripts/design-check.mjs` in this skill's folder, or the project's `tools/checks/design-check.mjs` once copied.

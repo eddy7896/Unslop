@@ -70,6 +70,34 @@ test('a gate cannot pass without the owner approving', () => {
   assert.ok(denied(write(env, STATE, JSON.stringify(state(1)))));
 });
 
+const card = (env, question, answer, extra = {}) => run(env, 'answer', { tool_name: 'AskUserQuestion', tool_input: {}, tool_response: { answers: { [question]: answer } }, ...extra });
+
+test('an approval selected on a question card passes one gate', () => {
+  const env = setup(0);
+  card(env, 'Pass gate 1?', 'Proceed (Recommended)');
+  assert.ok(!denied(write(env, STATE, JSON.stringify(state(1)))));
+});
+
+test('other answers, unrelated cards, agents and typed-in answers do not approve', () => {
+  const env = setup(0);
+  const next = () => denied(write(env, STATE, JSON.stringify(state(1))));
+  card(env, 'Pass gate 1?', 'Request changes');
+  assert.ok(next());
+  card(env, 'Pass gate 1?', 'Do not proceed');
+  assert.ok(next());
+  card(env, 'Which colour?', 'Proceed');
+  assert.ok(next());
+  card(env, 'Pass gate 1?', 'Proceed', { agent_id: 'a1', agent_type: 'unslop:builder' });
+  assert.ok(next());
+  run(env, 'answer', { tool_name: 'AskUserQuestion', tool_input: { answers: { 'Pass gate 1?': 'Proceed' } }, tool_response: {} });
+  assert.ok(next());
+  card(env, 'Pass gate 1?', 'Proceed');
+  card(env, 'Pass gate 1?', 'Wait');
+  assert.ok(next(), 'a later answer withdraws the approval');
+  assert.ok(denied(run(env, 'pre', { tool_name: 'AskUserQuestion', tool_input: { questions: [], answers: { 'Pass gate 1?': 'Proceed' } } })));
+  assert.ok(!denied(run(env, 'pre', { tool_name: 'AskUserQuestion', tool_input: { questions: [] } })));
+});
+
 test('an approval passes exactly one gate, once', () => {
   const env = setup(0);
   say(env, 'proceed');

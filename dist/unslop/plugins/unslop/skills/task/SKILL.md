@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Files for this skill are in `${CLAUDE_SKILL_DIR}`. In the text below, a two-digit name such as `09` means the file with that number in `references/`, and `hub-template/` means `assets/hub-template/`.
 
+**Asking the owner:** every question or decision is an `AskUserQuestion` card, never a question in prose and never a request to type a reply. Use one short, plain question, four options (the tool adds "Other"), and your recommendation first, labelled "(Recommended)". For a gate, rollback or extra-fix approval, name it in the question and label the approving option `Proceed`. Without the tool, number the four options so the owner replies with one number.
+
 The task to work on is the argument below. If there is none, read the plan and ask which task to take. Read the working preferences first, as section 4 below says. Solo or team, every task runs in three tiers: decompose, research, build (evals, code, verify, review, record). If the preferences call for a team, every stage in [13](references/13-multi-agent-mode.md) is required: read it before step 1, and never do an agent's stage yourself. For definition-of-done item 7, follow the `hub-refresh` skill. Phase, gate and plan-change rules are in [08](references/08-phase-plan-and-gates.md).
 
 # 07. Agent operating protocol (for every session after the bootstrap)
@@ -70,10 +72,17 @@ Next: {{the next task, or the question that blocks it}}
 Keep it under 15 lines. Lead with the result, not the process. Between stages, write only what the `chatDetail` preference allows. Never drop **Not verified**, **Owner actions** or anything blocked.
 
 ## 6. Asking the user
+Every question and every decision for the owner is a **question card** they answer by selecting, so they never have to retype a question or an answer. This applies in every phase, command and report. It covers gates, interview questions, design directions, rollbacks and what to do next.
+- Ask with the question tool (`AskUserQuestion` in Claude Code). Never end a message with a question written in prose, and never ask the owner to type a reply such as "proceed".
+- **Simple words.** One decision per question, in one short sentence. Put the detail needed to decide above the card or in the option descriptions.
+- **Four options.** Give four real, different choices; the tool allows no more and adds "Other" itself. When there are only two obvious answers, use real next moves for the rest, such as "Explain first", "Show the details" or "Wait". When there are more than four, group them or ask in two steps.
+- **Recommend one.** Put it first, end its label with "(Recommended)", and say in its description why. Say what each option costs.
+- Batch related questions, at most four on one card.
+- Only subagents cannot ask: they report to the Lead, who asks.
+- **Approvals** (a gate, a rollback, a third fix): name it in the question with the word "gate", "rollback" or "fix", and label the approving option exactly `Proceed`, `Approve` or `Confirm`, plus "(Recommended)" only if you recommend it. For example: *Pass gate 2?* with `Proceed (Recommended)`, `Request changes`, `Explain first`, `Wait`. Never fill in an answer yourself.
+- If the question tool is not available, show the same four options as a numbered list with the recommendation, so the owner replies with one number. An approval then needs the typed word "proceed".
 - Ask only what changes what you do next and what you cannot decide from the documents or sensible defaults.
-- Use plain words, offer 2 to 4 options with a recommendation, and say what each option costs.
-- Batch related questions; never more than four at once.
-- When the user answers, write the answer into the ADR or plan the same session.
+- When the owner answers, write the answer into the ADR or plan the same session.
 
 ## 7. Memory and continuity
 - Chat is not a record. Decisions go to ADRs; progress goes to the plan and gate documents; lessons go to `system_memory.md`; stable user preferences go to the agent's memory facility if one exists.

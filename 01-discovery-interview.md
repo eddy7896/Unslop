@@ -1,6 +1,6 @@
 # 01. Discovery interview and the Project Brief
 
-Purpose: collect enough to propose an architecture without guessing. Ask in the order below, **at most four questions at a time**, in plain words. Each question has a *recommended default* (shown as "Default") and says what the answer changes. If the user says "you decide", pick the default, write it into the brief as **Decided by the assistant** with the reason, and move on.
+Purpose: collect enough to propose an architecture without guessing. Ask in the order below, **at most four questions at a time**, in plain words, each as a question card with four suggested answers and the default marked as recommended (`07`, section 6); the user picks one, or uses "Other" for their own. Each question has a *recommended default* (shown as "Default") and says what the answer changes. If the user says "you decide", pick the default, write it into the brief as **Decided by the assistant** with the reason, and move on.
 
 Do not ask everything if the answer is already obvious from earlier answers. Do not ask about tools before you understand the problem.
 
