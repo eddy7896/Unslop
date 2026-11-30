@@ -1,8 +1,15 @@
-# Project bootstrap prompt kit
+# Unslop
 
-A multi-document prompt that turns an idea into a documented, guarded, tested and branch-disciplined repository with a live Project Hub, the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
+Unslop, by Easyio Technologies, is a Claude Code plugin and prompt kit. It turns an idea into a documented, guarded, tested repository with disciplined branches and a live Project Hub, and it keeps AI-written code to 60 engineering rules. It follows the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
 Version 0.14, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+
+**At a glance**
+- **Six approval gates** from the first interview to an enforced git workflow; plugin hooks stop the agent writing past the current gate.
+- **Tiered tasks:** every task is decomposed, researched, then built in five sub-tiers (evals, code, verify, review, record), solo or with eight specialist agents.
+- **Unslop rules:** 60 rules for AI-written code (backend, API, code, UI, security, CI), a zero-dependency scan, and `rules` and `audit` commands.
+- **Checks that fail:** drift checks, a hallucination golden set with trap questions, evals and tests, each shown failing before it passes.
+- **Project Hub:** one page, light or dark, showing progress, a timeline, a Gantt chart, owner reviews, screens, system flows, git and the glossary.
 
 ## Quick start
 The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
@@ -11,6 +18,8 @@ The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on 
 /plugin marketplace add eddy7896/gated-build-kit
 /plugin install unslop@unslop
 ```
+
+To get a new version later, run `/plugin marketplace update unslop`. Each [release](https://github.com/eddy7896/gated-build-kit/releases) also has the plugin as a zip (`unslop-<version>.zip`) for uploading where a plugin file is asked for.
 
 | Command | Use it to |
 |---|---|
@@ -36,7 +45,7 @@ node packaging/build-plugin.mjs
 ```
 
 ```bash
-node --test scripts/test/scripts.test.mjs packaging/test/gate-guard.test.mjs
+node --test scripts/test/scripts.test.mjs scripts/test/unslop-scan.test.mjs packaging/test/gate-guard.test.mjs
 ```
 
 ---
@@ -45,8 +54,9 @@ node --test scripts/test/scripts.test.mjs packaging/test/gate-guard.test.mjs
 A repository where:
 - the **decisions** are written down as ADRs and win any argument with the code or the chat;
 - **guardrails** (security, privacy, money, offline, roles ...) exist as prose *and* as automated checks;
+- **unslop rules** keep AI-written code to 60 checked engineering rules, with a scan in CI;
 - **hallucination checks** give an AI agent ground truths, a golden question set with "trap" questions, and a grader;
-- a **Project Hub** shows progress, owner review, screens, architecture, git and decisions on one page the owner can read and review, kept current as part of every task;
+- a **Project Hub** shows progress, a timeline and Gantt chart, owner review, screens, architecture, git and decisions on one page the owner can read and review, kept current as part of every task;
 - a **drift check** fails the build when documents, configuration, schema and code disagree;
 - **evals** and **tests** prove each rule and each phase gate;
 - **git** follows a written branching and pull-request system that CI enforces;
@@ -54,8 +64,9 @@ A repository where:
 
 ## 2. The files
 ```
-project-bootstrap-prompt/
+gated-build-kit/
   README.md                                  this file
+  .claude-plugin/marketplace.json            the marketplace GitHub installs read (generated)
   00-master-system-prompt.md                 LOAD THIS FIRST: role, rules, phases, gates
   01-discovery-interview.md                  the questions, defaults, and the Project Brief template
   02-documentation-set.md                    every document to produce and its required sections
@@ -75,10 +86,12 @@ project-bootstrap-prompt/
   packaging/build-plugin.mjs                 builds the Claude Code plugin from these files
   packaging/hooks/                           the guard that enforces gates and agent roles
   packaging/agents/                          the eight specialist agents
-  dist/unslop/                      the generated marketplace and plugin; never edit by hand
+  packaging/logo.svg, logo.png               the plugin logo
+  dist/unslop/                               the generated marketplace and plugin; never edit by hand
+  dist/unslop-<version>.zip                  the plugin as a zip, also attached to each release
   hub-template/
-    index.html                               a working single-file hub page
-    data/*.json                              sample plan, reviews, screens, flows, git, glossary, info
+    index.html                               a working single-file hub page (light and dark)
+    data/*.json                              sample plan with dates and milestones, reviews, screens, flows, git, glossary, info
 ```
 
 | Phase in the master prompt | Gate | Files the agent reads |
@@ -96,8 +109,8 @@ project-bootstrap-prompt/
 ## 3. The best way to establish it (once, for the company)
 
 ### 3.1 Give the kit one home and one owner
-- Keep **one canonical copy** in a company repository (for example `engineering-templates/project-bootstrap-prompt/`), not only on a laptop. The copy in `/Users/faheem/Projects/templates/` is a working copy; commit it to that repository when you are ready.
-- Name an **owner** (a person, not a team) who accepts changes. Version it (the version line at the top; tag releases `kit-v0.1`, `kit-v0.2`). Every project records the kit version it started from in `documentation/project_brief.md`.
+- The **canonical copy** is the private repository `eddy7896/gated-build-kit`. Local copies are working copies; changes go back by pull request.
+- Name an **owner** (a person, not a team) who accepts changes. Version it: the version line at the top, a changelog line, and a GitHub release tagged `v0.14`, `v0.15` and so on with the plugin zip attached. Every project records the kit version it started from in `documentation/project_brief.md`.
 - Changes arrive by pull request with a reason from a real project ("the agent skipped X; we added a check"), never by editing a single project's copy.
 
 ### 3.2 Choose the company defaults once, so every project starts from them
@@ -148,7 +161,7 @@ Edit the kit (not each project) for things that are the same everywhere:
 
 ### Before the first session (about 15 minutes)
 1. Create an empty repository (or a clean branch) on your code host. Do not add code.
-2. Copy this folder into it as `documentation/templates/project-bootstrap-prompt/`, **or** keep it outside and give the agent its absolute path. Either way the agent must be able to read every file (`00` to `11` and `hub-template/`).
+2. Copy this folder into it as `documentation/templates/project-bootstrap-prompt/`, **or** keep it outside and give the agent its absolute path. Either way the agent must be able to read every file (`00` to `14` and `hub-template/`).
 3. Write down, in a note you can paste, what you already know: what you are building, who for, what exists today, constraints (law, deadline, company standards), and the apps you imagine. Rough is fine; section 5 has an example.
 4. Decide who the **project owner** is (the person who approves gates) and make sure they are in the session.
 5. Decide where the hub will live and who may view it (3.2, item 4).
@@ -240,11 +253,12 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 ## 9. Changing the kit
 1. Raise a pull request against the canonical copy.
 2. State the project, the failure, and the rule or check that would have prevented it.
-3. Update the version line and add a changelog line.
+3. Update the version line and add a changelog line, rebuild the plugin, and run the tests.
+4. After merging, tag the release (`v<version>`) and attach `dist/unslop-<version>.zip`.
 
 ### Changelog
-- 0.13 (2026-11-30): unslop rules (`14`): 60 engineering rules for AI-written code, a zero-dependency scan, and the `rules` and `audit` commands; wired into Gate 2 to 4, the definition of done, and the Builder, Fixer and Reviewer.
 - 0.14 (2026-11-30): Project Hub redesign: design tokens with dark mode and a theme switch (auto, light, dark), a summary row (complete, tasks done, overdue, next milestone), refreshed tabs, cards and tables, and task rows that become cards on a phone.
+- 0.13 (2026-11-30): unslop rules (`14`): 60 engineering rules for AI-written code, a zero-dependency scan, and the `rules` and `audit` commands; wired into Gate 2 to 4, the definition of done, and the Builder, Fixer and Reviewer.
 - 0.12 (2026-11-30): Project Hub Timeline and Gantt tabs; plan tasks take optional start, due and done dates, and the plan takes milestones.
 - 0.11 (2026-11-30): plugin and marketplace renamed to `unslop`; commands are now `/unslop:<command>`.
 - 0.10 (2026-11-30): seven more commands: status, settings, check, decision, feature, hallucination, retro.
