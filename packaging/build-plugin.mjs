@@ -22,7 +22,7 @@ const kitFiles = () => readdirSync(KIT).filter((f) => /^\d\d-.*\.md$/.test(f)).s
 const byNumber = (n) => kitFiles().find((f) => f.startsWith(`${n}-`));
 
 function version() {
-  const m = read('README.md').match(/^Version (\d+\.\d+)/m);
+  const m = read('README.md').match(/^Version (\d+\.\d+(?:\.\d+)?)/m);
   if (!m) throw new Error('README.md has no "Version x.y" line');
   return m[1];
 }

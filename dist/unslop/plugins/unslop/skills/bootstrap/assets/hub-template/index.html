@@ -60,7 +60,7 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 h2{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
 h3{margin:0;font-size:16px;line-height:1.2;font-weight:600}
 .note{color:var(--color-text-secondary);font-size:14px;line-height:1.5;margin:0;max-width:72ch}
-.label{font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--color-text-secondary)}
+.kpi .label{font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--color-text-secondary)}
 .stack{display:flex;flex-direction:column;gap:var(--space-2)}
 /* A11Y-2 */
 :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px;border-radius:var(--radius-sm)}
@@ -559,8 +559,11 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
     btn.addEventListener('click', function () {
       mode = modes[(modes.indexOf(mode) + 1) % modes.length]; apply();
       try { localStorage.setItem('hub-theme', mode); } catch (e) {}
+      if (shown.flow) renderFlows();
     });
     apply();
+    // Diagrams are drawn for one theme, so redraw them when the system theme changes under "auto".
+    try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (mode === 'auto' && shown.flow) renderFlows(); }); } catch (e) {}
   })();
 
   /* ---------- owner review queue ---------- */
@@ -651,10 +654,38 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
     var host = document.getElementById('flows'); host.textContent = '';
     (D.flows.diagrams || []).forEach(function (d, n) {
       var s = el('section', 'panel flow'); s.appendChild(el('h3', null, (n + 1) + '. ' + d.title)); if (d.note) s.appendChild(el('p', 'note', d.note));
-      var pre = el('pre', 'mermaid', d.source || ''); s.appendChild(pre); host.appendChild(s);
+      var pre = el('pre', d.kind === 'mermaid' || !d.kind ? 'mermaid' : null, d.source || ''); s.appendChild(pre); host.appendChild(s);
     });
-    // Mermaid is optional: self-host the script next to this file (never load unpinned third-party code). Without it the source text stays visible.
-    if (window.mermaid) { try { window.mermaid.initialize({ startOnLoad: false }); window.mermaid.run({ querySelector: '#flows .mermaid' }); } catch (e) {} }
+    if (!host.querySelector('.mermaid')) return;
+    loadMermaid().then(function (mm) {
+      mm.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', fontFamily: getComputedStyle(document.body).fontFamily });
+      return mm.run({ querySelector: '#flows .mermaid', suppressErrors: true });
+    }).catch(function () {
+      host.insertBefore(el('p', 'note', 'The diagram library could not load (offline, or blocked by the network), so each diagram\'s source is shown instead. To work offline, host Mermaid next to this page and set "mermaid" in data/info.json (11-hub-screens-and-architecture.md, section 2).'), host.firstChild);
+    });
+  }
+  // Mermaid draws the diagrams. By default it comes from a CDN pinned to one version and checked against its hash
+  // (Subresource Integrity), so a changed file is refused. info.json "mermaid" points at a self-hosted copy instead.
+  var MERMAID = { src: 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js', integrity: 'sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I' };
+  var mermaidLoading = null;
+  function loadMermaid() {
+    if (window.mermaid) return Promise.resolve(window.mermaid);
+    if (mermaidLoading) return mermaidLoading;
+    var own = D.info && D.info.mermaid;
+    mermaidLoading = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = own || MERMAID.src;
+      if (!own) { sc.integrity = MERMAID.integrity; sc.crossOrigin = 'anonymous'; }
+      sc.onload = function () { if (window.mermaid) resolve(window.mermaid); else reject(new Error('mermaid missing')); };
+      sc.onerror = function () { reject(new Error('mermaid did not load')); };
+      document.head.appendChild(sc);
+    });
+    mermaidLoading.catch(function () { mermaidLoading = null; });
+    return mermaidLoading;
+  }
+  function isDark() {
+    var t = document.documentElement.getAttribute('data-theme');
+    return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
 
   /* ---------- git ---------- */

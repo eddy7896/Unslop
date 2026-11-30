@@ -33,7 +33,9 @@ Each screen card has a Review button (Approve / Request changes + comment). "Req
 - **Colour means status**: built and tested (solid, green), planned or not tested against the real service (dashed, grey). A part turns green only when its checks ran, not when code exists.
 - Update triggers: an ADR accepted or amended, a planned part built, a boundary changed, a vendor changed.
 - Minimum set: (1) components and boundaries; (2) one request through every guard (token → rate limit → tenant → permission → validation → rules → transaction with audit); (3) onboarding of an organisation and its users; (4) the branch model and checks; (5) every hard flow (sync, payments, notifications, analytics).
-- Render diagrams lazily (when the tab is first opened); a diagram drawn in a hidden tab may render blank.
+- Render diagrams lazily (when the tab is first opened); a diagram drawn in a hidden tab may render blank. The hub redraws them when the theme changes.
+- **Mermaid loading.** The hub loads Mermaid 11.4.1 from jsDelivr, pinned to that version and checked against its Subresource Integrity hash, so it works when the hub is a plain HTML file as well as an artifact. Without network access, or where the CDN is blocked, the source text is shown with a note. To work offline, download that file into the hub folder, check its hash, and set `"mermaid": "vendor/mermaid.min.js"` in `data/info.json`; the hub then loads that copy instead.
+- In `classDef` lines, set a text `color` as well as `fill`, so labels stay readable in the dark theme.
 - Add a one-line note under each diagram saying what is **not** shown.
 
 ## 3. Git and glossary: read, don't remember

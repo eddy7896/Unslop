@@ -6,7 +6,7 @@
       "id": "connect", "title": "How the pieces connect",
       "note": "Replace with the approved architecture from system_architecture.md.",
       "kind": "mermaid",
-      "source": "flowchart LR\n  CLIENT[\"Client apps\"]:::plan --> API[\"API\"]:::plan --> DB[(\"Database\")]:::plan\n  classDef built fill:#dcf4e7,stroke:#0f7a4a\n  classDef plan fill:#eceef6,stroke:#9aa1bd,stroke-dasharray: 4 3"
+      "source": "flowchart LR\n  CLIENT[\"Client apps\"]:::plan --> API[\"API\"]:::plan --> DB[(\"Database\")]:::plan\n  classDef built fill:#dcf3e6,stroke:#0f7a4a,color:#1b1c21\n  classDef plan fill:#eef0f4,stroke:#7c7f8c,color:#1b1c21,stroke-dasharray: 4 4"
     }
   ]
 }
