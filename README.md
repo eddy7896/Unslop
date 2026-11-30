@@ -12,14 +12,14 @@ Version 0.15, updated 2026-11-30; first written 2026-10-31 from how OruSchools i
 - **Project Hub:** one page, light or dark, showing progress, a timeline, a Gantt chart, owner reviews, screens, system flows, git and the glossary.
 
 ## Quick start
-The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
+The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on the machine. The repository is public, so no git login is needed. In Claude Code:
 
 ```
-/plugin marketplace add eddy7896/gated-build-kit
+/plugin marketplace add eddy7896/Unslop
 /plugin install unslop@unslop
 ```
 
-To get a new version later, run `/plugin marketplace update unslop`. Each [release](https://github.com/eddy7896/gated-build-kit/releases) also has the plugin as a zip (`unslop-<version>.zip`) for uploading where a plugin file is asked for.
+To get a new version later, run `/plugin marketplace update unslop`. Each [release](https://github.com/eddy7896/Unslop/releases) also has the plugin as a zip (`unslop-<version>.zip`) for uploading where a plugin file is asked for.
 
 | Command | Use it to |
 |---|---|
@@ -67,7 +67,7 @@ A repository where:
 
 ## 2. The files
 ```
-gated-build-kit/
+Unslop/
   README.md                                  this file
   .claude-plugin/marketplace.json            the marketplace GitHub installs read (generated)
   00-master-system-prompt.md                 LOAD THIS FIRST: role, rules, phases, gates
@@ -112,7 +112,7 @@ gated-build-kit/
 ## 3. The best way to establish it (once, for the company)
 
 ### 3.1 Give the kit one home and one owner
-- The **canonical copy** is the private repository `eddy7896/gated-build-kit`. Local copies are working copies; changes go back by pull request.
+- The **canonical copy** is the public repository [`eddy7896/Unslop`](https://github.com/eddy7896/Unslop). It is public, so never commit secrets, client names or real project data to it. Local copies are working copies; changes go back by pull request.
 - Name an **owner** (a person, not a team) who accepts changes. Version it: the version line at the top, a changelog line, and a GitHub release tagged `v0.14`, `v0.15` and so on with the plugin zip attached. Every project records the kit version it started from in `documentation/project_brief.md`.
 - Changes arrive by pull request with a reason from a real project ("the agent skipped X; we added a check"), never by editing a single project's copy.
 
