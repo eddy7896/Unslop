@@ -1,0 +1,52 @@
+Unslop Proprietary License
+
+Copyright (c) 2026 Easyio Technologies. All rights reserved.
+
+"Unslop" means the Unslop Claude Code plugin and the files it is built from.
+"Easyio" means Easyio Technologies. "You" means the person or organisation
+using Unslop. By installing or using Unslop, you accept this license.
+
+1. Permission to use
+Easyio grants you a free, worldwide, non-exclusive, non-transferable and
+non-sublicensable license to install and run unmodified copies of Unslop, for
+personal or commercial projects.
+
+2. Your projects
+Easyio claims no ownership of the documents, code and other material that you
+or an AI agent create in your projects while using Unslop. Unslop also copies
+some of its own files into your projects, such as templates, the Project Hub
+page, design samples and check scripts. You may use, copy and modify those
+files, and distribute them as part of your project. You may not sell or publish
+them on their own, or as a template, kit, plugin or product that competes with
+Unslop. This section gives no right to the Unslop or Easyio names or logos.
+
+3. Plugin marketplaces and directories
+Anthropic, and the operator of any other plugin directory to which Easyio
+submits Unslop, may host, copy, scan, display and distribute unmodified copies
+of Unslop so that users can find and install it. Their terms with Easyio apply
+in addition to this license.
+
+4. Restrictions
+Except as sections 2 and 3 allow, or applicable law or the terms of the site
+that hosts Unslop require, you may not modify, redistribute, sublicense, sell,
+rent or offer Unslop as a service, or create a derivative of it, without
+Easyio's written permission.
+
+5. Third-party material
+Third-party libraries and fonts that Unslop's pages load or that you add to
+your project are not part of Unslop and are covered by their own licenses.
+
+6. Termination
+This license ends automatically if you break it. When it ends, stop using
+Unslop and delete your copies of it. Rights already given under section 2 for
+files in your projects continue if you were not in breach in how you used them.
+
+7. No warranty and limit of liability
+UNSLOP IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NON-INFRINGEMENT. ITS CHECKS AND GUARDS CAN MISS PROBLEMS. YOU ARE RESPONSIBLE
+FOR REVIEWING WHAT IS BUILT AND FOR BACKING UP YOUR WORK. TO THE FULLEST EXTENT
+THE LAW ALLOWS, EASYIO IS NOT LIABLE FOR ANY CLAIM, DAMAGE, DATA LOSS OR OTHER
+LIABILITY ARISING FROM UNSLOP OR ITS USE.
+
+Permission requests: open an issue at https://github.com/eddy7896/Unslop/issues
