@@ -2,7 +2,7 @@
 
 A multi-document prompt that turns an idea into a documented, guarded, tested and branch-disciplined repository with a live Project Hub, the way the OruSchools platform was built. It is **generic**: nothing in these files assumes schools, Flutter, NestJS or any other stack. The agent learns what you are building by asking you, proposes an architecture, you approve it, and only then does it write documents, guardrails, checks, the hub and code.
 
-Version 0.13, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
+Version 0.14, updated 2026-11-30; first written 2026-10-31 from how OruSchools is organised (checked against its files). **It has not yet been run end to end on a fresh project.** Section 3.4 says how to pilot it safely before relying on it company-wide.
 
 ## Quick start
 The kit is packaged as a Claude Code plugin called `unslop`. It needs `node` on the machine and read access to this private repository through your git login (`gh auth setup-git` sets that up). In Claude Code:
@@ -244,6 +244,7 @@ The kit makes errors cheaper to catch; it does not make an agent infallible. Any
 
 ### Changelog
 - 0.13 (2026-11-30): unslop rules (`14`): 60 engineering rules for AI-written code, a zero-dependency scan, and the `rules` and `audit` commands; wired into Gate 2 to 4, the definition of done, and the Builder, Fixer and Reviewer.
+- 0.14 (2026-11-30): Project Hub redesign: design tokens with dark mode and a theme switch (auto, light, dark), a summary row (complete, tasks done, overdue, next milestone), refreshed tabs, cards and tables, and task rows that become cards on a phone.
 - 0.12 (2026-11-30): Project Hub Timeline and Gantt tabs; plan tasks take optional start, due and done dates, and the plan takes milestones.
 - 0.11 (2026-11-30): plugin and marketplace renamed to `unslop`; commands are now `/unslop:<command>`.
 - 0.10 (2026-11-30): seven more commands: status, settings, check, decision, feature, hallucination, retro.

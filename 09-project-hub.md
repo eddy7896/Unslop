@@ -36,7 +36,7 @@ A dashboard (a second page with charts) may read the same plan data; keep one so
 3. **The plan data is the single source for progress.** Percent comes from tasks (equal weight, waived tasks excluded). Do not type percentages anywhere else.
 4. **Reviews are data, not chat.** The agent reads `reviews/*`, acts on "changes requested", and records the resolution.
 5. **Writes are versioned.** Read the document, change it, write it back with the version you read; if someone else changed it, re-read and redo the change.
-6. **Light and clear.** One page, tabs, no build step required for the page itself; works on a phone; respects the project's accessibility floor (contrast, text size, focus, keyboard, right-to-left if the product has it).
+6. **Light and clear.** One page, tabs, no build step required for the page itself; works on a phone; follows the system light or dark theme with a switch to override it; respects the project's accessibility floor (contrast, text size, focus, keyboard, right-to-left if the product has it).
 7. **The hub is not the documentation.** It links to the documents and ADRs; it does not duplicate them. The architecture diagrams are the one exception, kept in sync with `system_architecture.md`.
 8. **Stale is worse than absent.** If a tab cannot be kept current, remove it or label its date prominently.
 
