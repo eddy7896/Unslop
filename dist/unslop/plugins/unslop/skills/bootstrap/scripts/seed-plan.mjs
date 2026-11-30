@@ -7,6 +7,16 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const STATUSES = new Set(['todo', 'doing', 'done', 'blocked', 'waived']);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_FIELDS = ['start', 'due'];
+
+// Optional Start and Due columns: empty or "-" means not scheduled; anything else must be YYYY-MM-DD.
+function dateCell(value, id, name, source) {
+  const v = (value || '').trim();
+  if (!v || v === '-') return '';
+  if (!DATE.test(v) || Number.isNaN(Date.parse(`${v}T00:00:00Z`))) throw new Error(`${source}: ${id} has a bad ${name} date: ${v} (use YYYY-MM-DD)`);
+  return v;
+}
 const cells = (line) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
 
 export function parseTasks(markdown, source = 'input') {
@@ -24,7 +34,10 @@ export function parseTasks(markdown, source = 'input') {
       if (!phase) throw new Error(`${source}: bad task ID: ${id}`);
       const status = row[col('status')].toLowerCase();
       if (!STATUSES.has(status)) throw new Error(`${source}: ${id} has unknown status: ${row[col('status')]}`);
-      tasks.push({ id, name: row[col('task')], phase: Number(phase[1]), status });
+      const task = { id, name: row[col('task')], phase: Number(phase[1]), status };
+      for (const f of DATE_FIELDS) if (col(f) >= 0) task[f] = dateCell(row[col(f)], id, f, source);
+      if (task.start && task.due && task.due < task.start) throw new Error(`${source}: ${id} is due before it starts`);
+      tasks.push(task);
     }
     i += 1;
   }
@@ -37,15 +50,20 @@ export function seed(tasks, existing = { items: [] }, now = new Date().toISOStri
     if (seen.has(t.id)) throw new Error(`duplicate task ID: ${t.id}`);
     seen.add(t.id);
   }
-  const items = [...existing.items];
-  const have = new Set(items.map((t) => t.id));
+  const items = existing.items.map((t) => ({ ...t }));
+  const byId = new Map(items.map((t) => [t.id, t]));
   let order = items.reduce((m, t) => Math.max(m, t.order || 0), 0);
   for (const t of tasks) {
-    if (have.has(t.id)) continue;
+    const known = byId.get(t.id);
+    if (known) {
+      // Progress is never reset; an empty date is filled from the plan, a set date is kept.
+      for (const f of DATE_FIELDS) if (!known[f] && t[f]) known[f] = t[f];
+      continue;
+    }
     order += 1;
-    items.push({ id: t.id, name: t.name, phase: t.phase, phaseName: `Phase ${t.phase}`, milestone: '', order, status: t.status, pct: t.status === 'done' ? 100 : 0, pr: '', adr: '', owner: '' });
+    items.push({ id: t.id, name: t.name, phase: t.phase, phaseName: `Phase ${t.phase}`, milestone: '', order, status: t.status, pct: t.status === 'done' ? 100 : 0, start: t.start || '', due: t.due || '', doneOn: '', pr: '', adr: '', owner: '' });
   }
-  return { updatedAt: now, items };
+  return { ...existing, updatedAt: now, items, milestones: existing.milestones || [] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

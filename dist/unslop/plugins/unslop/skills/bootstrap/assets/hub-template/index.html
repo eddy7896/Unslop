@@ -56,8 +56,42 @@ table.gt{width:100%;border-collapse:collapse;font-size:13px}table.gt th{text-ali
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg button{border:0;background:none;padding:6px 14px;font-weight:600}.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 input[type=search]{font:inherit;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;width:min(100%,360px);background:var(--panel);color:var(--ink)}
 dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin:0}.gi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.gi dt{font-weight:700}.gi dd{margin:2px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}.stat{padding:10px 14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.stat.bad{background:var(--bad-soft);border-color:transparent}
+.tl{display:flex;flex-direction:column;gap:20px;margin-top:16px}
+.tlm h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.tlm ol{list-style:none;margin:0 0 0 6px;padding:0;border-inline-start:2px solid var(--line2)}
+.tlm li{position:relative;padding:6px 0 10px 20px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 12px}
+.tlm li::before{content:"";position:absolute;inset-inline-start:-7px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--line2)}
+.tlm li.done::before{background:var(--ok);border-color:var(--ok)}.tlm li.late::before{background:var(--bad);border-color:var(--bad)}.tlm li.doing::before{border-color:var(--accent)}
+.tlm li.milestone::before{border-radius:2px;transform:rotate(45deg);background:var(--accent);border-color:var(--accent)}.tlm li.milestone.missed::before{background:var(--bad);border-color:var(--bad)}.tlm li.milestone.reached::before{background:var(--ok);border-color:var(--ok)}
+.tlm li.today{color:var(--bad);font-weight:700}.tlm li.today::before{background:var(--bad);border-color:var(--bad);width:8px;height:8px;inset-inline-start:-5px;top:13px}
+.tld{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px}.tlm li.today .tld{color:var(--bad)}
+.gbar-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.gantt{--gl:280px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.gwrap{position:relative}
+.grow{display:grid;grid-template-columns:var(--gl) auto;min-height:36px;border-top:1px solid var(--line)}
+.grow.ghead{border-top:0;min-height:44px}.grow.gph{background:var(--bg)}
+.glabel{position:sticky;inset-inline-start:0;z-index:3;background:inherit;background-color:var(--panel);display:flex;gap:8px;align-items:center;padding:6px 12px;min-width:0;border-inline-end:1px solid var(--line)}
+.grow.gph .glabel{background-color:var(--bg);font-weight:700}
+.glabel .id{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}.glabel .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glabel .p{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+.gtrack{position:relative;background-image:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px var(--wk))}
+.ghead .gtrack{background:none}
+.gmonth{position:absolute;top:4px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;padding-inline-start:4px;border-inline-start:1px solid var(--line2);height:36px}
+.gday{position:absolute;top:24px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.gbar{position:absolute;top:9px;height:18px;border-radius:5px;background:var(--line);overflow:hidden}
+.gbar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--muted)}
+.gbar.doing{background:var(--accent-soft)}.gbar.doing i{background:var(--accent)}
+.gbar.done{background:var(--ok-soft)}.gbar.done i{background:var(--ok)}
+.gbar.blocked{background:var(--bad-soft)}.gbar.blocked i{background:var(--bad)}
+.gbar.late{outline:2px solid var(--bad);outline-offset:1px}
+.gph .gbar{top:15px;height:6px;background:var(--line2)}.gph .gbar i{background:var(--ink)}
+.gdia{position:absolute;top:11px;width:14px;height:14px;margin-inline-start:-7px;transform:rotate(45deg);border-radius:2px;background:var(--panel);border:2px solid var(--accent)}
+.gdia.reached{background:var(--ok);border-color:var(--ok)}.gdia.missed{background:var(--bad);border-color:var(--bad)}
+.gtoday{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:2;pointer-events:none}
+.gtoday span{position:absolute;bottom:2px;inset-inline-start:4px;font-size:11px;font-weight:700;color:var(--bad);background:var(--panel);padding:0 3px;border-radius:3px}
+.legend i.lbar{width:18px;height:10px}.legend i.ldia{width:10px;height:10px;transform:rotate(45deg);border-radius:2px}
 [hidden]{display:none!important}
-@media(max-width:640px){details.phase>summary{grid-template-columns:minmax(0,1fr) 44px}.track.inline{display:none}.big{font-size:42px}}
+@media(max-width:640px){details.phase>summary{grid-template-columns:minmax(0,1fr) 44px}.track.inline{display:none}.big{font-size:42px}.gantt{--gl:150px}.glabel .id{display:none}.tlm li{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -71,6 +105,8 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
   <nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
 
   <section id="p-progress" role="tabpanel"><p class="note" id="progressnote">Press Review beside a phase or task to approve it or ask for changes.</p><div id="phases" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"></div></section>
+  <section id="p-timeline" role="tabpanel" hidden><div id="tlhost"></div></section>
+  <section id="p-gantt" role="tabpanel" hidden><div id="gthost"></div></section>
   <section id="p-queue" role="tabpanel" hidden><div id="queue" style="display:flex;flex-direction:column;gap:12px"></div></section>
   <section id="p-screens" role="tabpanel" hidden><div id="scrhost"></div></section>
   <section id="p-flow" role="tabpanel" hidden><div class="legend" id="legend"></div><div id="flows" style="display:flex;flex-direction:column;gap:16px;margin-top:12px"></div></section>
@@ -112,7 +148,7 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
   var reviews = {};
 
   /* ---------- tabs ---------- */
-  var TABS = [['progress', 'Progress'], ['queue', 'Owner review'], ['screens', 'Screens'], ['flow', 'System flow'], ['git', 'Git'], ['glossary', 'Glossary']];
+  var TABS = [['progress', 'Progress'], ['timeline', 'Timeline'], ['gantt', 'Gantt'], ['queue', 'Owner review'], ['screens', 'Screens'], ['flow', 'System flow'], ['git', 'Git'], ['glossary', 'Glossary']];
   var tabsEl = document.getElementById('tabs');
   TABS.forEach(function (t) {
     var b = el('button', null, t[1]); b.type = 'button'; b.id = 't-' + t[0]; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'p-' + t[0]);
@@ -124,6 +160,8 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
     TABS.forEach(function (t) { document.getElementById('t-' + t[0]).setAttribute('aria-selected', String(t[0] === name)); document.getElementById('p-' + t[0]).hidden = t[0] !== name; });
     if (name === 'flow' && !shown.flow) { shown.flow = true; renderFlows(); }
     if (name === 'screens') renderScreens();
+    if (name === 'timeline') renderTimeline();
+    if (name === 'gantt') renderGantt();
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
   }
 
@@ -193,6 +231,143 @@ dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px)
       });
       tb.appendChild(tbody); d.appendChild(tb); host.appendChild(d);
     });
+  }
+
+  /* ---------- dates (plan fields start, due, doneOn and plan.milestones; 10-hub-data-model.md, section 2) ---------- */
+  var DAY = 86400000, MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function day(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; }
+  function todayUtc() { var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function fmt(t) { var d = new Date(t); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function days(n) { n = Math.round(n); return n + (n === 1 ? ' day' : ' days'); }
+  function live(t) { return t.status !== 'waived'; }
+  function isLate(t, now) { var due = day(t.due); return due != null && t.status !== 'done' && live(t) && due < now; }
+  function milestones() { return (D.plan.milestones || []).filter(function (m) { return day(m.date) != null; }).sort(function (a, b) { return day(a.date) - day(b.date); }); }
+  function msState(m, now) { return m.done ? 'reached' : day(m.date) < now ? 'missed' : 'planned'; }
+  function scheduled(t) { var s = day(t.start), e = day(t.due); return s != null && e != null && e >= s; }
+  function stat(host, label, value, bad) { var s = el('div', 'panel stat' + (bad ? ' bad' : '')); s.appendChild(el('span', null, label)); s.appendChild(el('b', null, value)); host.appendChild(s); }
+
+  /* ---------- timeline ---------- */
+  function renderTimeline() {
+    var host = document.getElementById('tlhost'); host.textContent = '';
+    var now = todayUtc(), items = D.plan.items.filter(live), events = [];
+    items.forEach(function (t) {
+      var done = day(t.doneOn), due = day(t.due), title = t.id + ' ' + t.name;
+      if (t.status === 'done') {
+        if (done == null) return;
+        var lateBy = due != null && done > due ? ', ' + days((done - due) / DAY) + ' after its due date' : '';
+        events.push({ at: done, cls: 'done', title: title, meta: 'Finished' + lateBy + (t.pr ? ' · ' + t.pr : '') });
+      } else if (due != null) {
+        var late = isLate(t, now);
+        events.push({ at: due, cls: late ? 'late' : t.status, title: title, meta: (late ? 'Overdue by ' + days((now - due) / DAY) + ' · ' : 'Due · ') + (STATUS[t.status] || t.status) + ', ' + (t.pct || 0) + '%' });
+      }
+    });
+    milestones().forEach(function (m) {
+      var st = msState(m, now);
+      events.push({ at: day(m.date), cls: 'milestone ' + st, title: m.name, meta: st === 'reached' ? 'Milestone reached' : st === 'missed' ? 'Milestone date passed, not reached' : 'Milestone' });
+    });
+    events.sort(function (a, b) { return a.at - b.at; });
+
+    var late = items.filter(function (t) { return isLate(t, now); });
+    var next = milestones().filter(function (m) { return !m.done && day(m.date) >= now; })[0];
+    var recent = items.filter(function (t) { var d = day(t.doneOn); return t.status === 'done' && d != null && now - d <= 30 * DAY; });
+    var dues = items.map(function (t) { return day(t.due); }).filter(function (d) { return d != null; });
+    var unsched = items.filter(function (t) { return t.status !== 'done' && day(t.due) == null; });
+    var stats = el('div', 'stats');
+    stat(stats, 'Overdue tasks', String(late.length), late.length > 0);
+    stat(stats, 'Next milestone', next ? next.name + ', in ' + days((day(next.date) - now) / DAY) : 'None planned');
+    stat(stats, 'Finished in the last 30 days', String(recent.length));
+    stat(stats, 'Planned finish', dues.length ? fmt(Math.max.apply(null, dues)) : 'No due dates');
+    host.appendChild(stats);
+    if (unsched.length) host.appendChild(el('p', 'note', unsched.length + ' open task' + (unsched.length === 1 ? ' has' : 's have') + ' no due date: ' + unsched.map(function (t) { return t.id; }).join(', ') + '.')).style.marginTop = '10px';
+    if (!events.length) { host.appendChild(el('p', 'note', 'Nothing dated yet. Add start and due dates to the plan tasks, and milestones to the plan (10, section 2).')); return; }
+
+    var list = el('div', 'tl'), month = null, ol = null, placedToday = false;
+    function addToday() { var li = el('li', 'today'); li.appendChild(el('span', 'tld', fmt(now))); li.appendChild(el('span', null, 'Today')); ol.appendChild(li); placedToday = true; }
+    function openMonth(t) {
+      var d = new Date(t), k = d.getUTCFullYear() * 12 + d.getUTCMonth();
+      if (k === month) return; month = k;
+      var sec = el('section', 'tlm'); sec.appendChild(el('h3', null, MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear())); ol = el('ol'); sec.appendChild(ol); list.appendChild(sec);
+    }
+    events.forEach(function (e) {
+      if (!placedToday && e.at > now) { openMonth(now); addToday(); }
+      openMonth(e.at);
+      var li = el('li', e.cls); li.appendChild(el('span', 'tld', fmt(e.at)));
+      var body = el('div'); body.appendChild(el('strong', null, e.title)); body.appendChild(el('div', 'note', e.meta)); li.appendChild(body); ol.appendChild(li);
+    });
+    if (!placedToday) { openMonth(now); addToday(); }
+    host.appendChild(list);
+  }
+
+  /* ---------- gantt ---------- */
+  var ganttScale = 'weeks';
+  function renderGantt() {
+    var host = document.getElementById('gthost'); host.textContent = '';
+    var now = todayUtc(), items = D.plan.items.filter(live).sort(function (a, b) { return a.order - b.order; });
+    var rows = items.filter(scheduled), ms = milestones();
+    var tools = el('div', 'gbar-tools'), seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Zoom');
+    [['weeks', 'Weeks'], ['months', 'Months']].forEach(function (z) { var b = el('button', null, z[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(ganttScale === z[0])); b.onclick = function () { ganttScale = z[0]; renderGantt(); }; seg.appendChild(b); });
+    tools.appendChild(seg);
+    var lg = el('div', 'legend');
+    [['lbar', 'var(--line)', 'Not started'], ['lbar', 'var(--accent)', 'In progress'], ['lbar', 'var(--ok)', 'Done'], ['lbar', 'var(--bad)', 'Blocked'], ['ldia', 'var(--accent)', 'Milestone'], ['lbar', 'var(--bad)', 'Today line']].forEach(function (l, n) {
+      var s = el('span'), i = el('i', l[0]); i.style.background = l[1]; if (n === 5) { i.style.width = '2px'; i.style.height = '12px'; } s.appendChild(i); s.appendChild(document.createTextNode(l[2])); lg.appendChild(s);
+    });
+    var o = el('span'), oi = el('i', 'lbar'); oi.style.outline = '2px solid var(--bad)'; oi.style.background = 'var(--panel)'; o.appendChild(oi); o.appendChild(document.createTextNode('Overdue')); lg.appendChild(o);
+    tools.appendChild(lg); host.appendChild(tools);
+    if (!rows.length && !ms.length) { host.appendChild(el('p', 'note', 'No scheduled tasks yet. Give tasks start and due dates (Start and Due columns in the plan tables), then reseed or refresh the hub.')); return; }
+
+    var points = []; rows.forEach(function (t) { points.push(day(t.start), day(t.due)); }); ms.forEach(function (m) { points.push(day(m.date)); });
+    var lo = Math.min.apply(null, points), hi = Math.max.apply(null, points);
+    var showToday = now >= lo - 14 * DAY && now <= hi + 60 * DAY;
+    if (showToday) { lo = Math.min(lo, now); hi = Math.max(hi, now); }
+    lo -= 3 * DAY; lo -= ((new Date(lo).getUTCDay() + 6) % 7) * DAY; hi += 10 * DAY;
+    var px = ganttScale === 'weeks' ? 18 : 5, span = Math.round((hi - lo) / DAY) + 1, W = span * px;
+    function x(t) { return Math.round((t - lo) / DAY) * px; }
+
+    var box = el('div', 'gantt'), wrap = el('div', 'gwrap'); wrap.style.width = 'calc(var(--gl) + ' + W + 'px)';
+    function row(cls, label) { var r = el('div', 'grow' + (cls ? ' ' + cls : '')), l = el('div', 'glabel'), tr = el('div', 'gtrack'); if (label) l.appendChild(label); tr.style.width = W + 'px'; tr.style.setProperty('--wk', (px * 7) + 'px'); r.appendChild(l); r.appendChild(tr); wrap.appendChild(r); return tr; }
+
+    var head = row('ghead', el('span', 'note', 'Task'));
+    for (var m = new Date(lo), first = true; m.getTime() <= hi; first = false) {
+      var start = first ? lo : Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), 1);
+      m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1));
+      if (first && x(m.getTime()) - x(start) < 72) continue; // A partial first month too narrow for its label.
+      var lab = el('span', 'gmonth', MONTHS[new Date(start).getUTCMonth()] + ' ' + new Date(start).getUTCFullYear()); lab.style.insetInlineStart = x(start) + 'px'; head.appendChild(lab);
+    }
+    if (ganttScale === 'weeks') for (var w = lo; w <= hi; w += 7 * DAY) { var dl = el('span', 'gday', String(new Date(w).getUTCDate())); dl.style.insetInlineStart = (x(w) + 3) + 'px'; head.appendChild(dl); }
+
+    function bar(track, s, e, cls, pct, label) {
+      var b = el('div', 'gbar ' + cls); b.style.insetInlineStart = x(s) + 'px'; b.style.width = Math.max(px, x(e) - x(s) + px) + 'px';
+      var f = el('i'); f.style.width = Math.max(0, Math.min(100, pct || 0)) + '%'; b.appendChild(f);
+      b.setAttribute('role', 'img'); b.setAttribute('aria-label', label); b.title = label; track.appendChild(b);
+    }
+    ms.forEach(function (mi) {
+      var st = msState(mi, now), lab2 = el('span', 'n', mi.name); var tr2 = row('gms', lab2), dm = el('div', 'gdia ' + st);
+      var text = mi.name + ': ' + fmt(day(mi.date)) + (st === 'reached' ? ', reached' : st === 'missed' ? ', passed and not reached' : '');
+      dm.style.insetInlineStart = x(day(mi.date)) + 'px'; dm.setAttribute('role', 'img'); dm.setAttribute('aria-label', text); dm.title = text; tr2.appendChild(dm);
+    });
+    var by = {}; rows.forEach(function (t) { (by[t.phase] = by[t.phase] || []).push(t); });
+    Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).forEach(function (p) {
+      var list = by[p], name = list[0].phaseName || ('Phase ' + p);
+      var ps = Math.min.apply(null, list.map(function (t) { return day(t.start); })), pe = Math.max.apply(null, list.map(function (t) { return day(t.due); }));
+      var all = D.plan.items.filter(function (t) { return t.phase === p; }), pct = avg(all);
+      var pl = el('span', 'n', 'Phase ' + p + ': ' + name), pp = el('span', 'p', Math.round(pct) + '%'), lw = el('span'); lw.style.cssText = 'display:flex;gap:8px;min-width:0;flex:1'; lw.appendChild(pl); lw.appendChild(pp);
+      bar(row('gph', lw), ps, pe, 'phase', pct, 'Phase ' + p + ' ' + name + ': ' + fmt(ps) + ' to ' + fmt(pe) + ', ' + Math.round(pct) + '%');
+      list.forEach(function (t) {
+        var late = isLate(t, now), lbl = el('span'); lbl.style.cssText = 'display:flex;gap:8px;align-items:center;min-width:0;flex:1';
+        lbl.appendChild(el('span', 'id', t.id)); lbl.appendChild(el('span', 'n', t.name)); lbl.appendChild(el('span', 'p', (t.pct || 0) + '%'));
+        var text = t.id + ' ' + t.name + ': ' + fmt(day(t.start)) + ' to ' + fmt(day(t.due)) + ', ' + (STATUS[t.status] || t.status) + ', ' + (t.pct || 0) + '%' + (late ? ', overdue' : '');
+        bar(row('', lbl), day(t.start), day(t.due), t.status + (late ? ' late' : ''), t.pct, text);
+      });
+    });
+    if (showToday) { var tl = el('div', 'gtoday'); tl.style.insetInlineStart = 'calc(var(--gl) + ' + (x(now) + Math.floor(px / 2)) + 'px)'; tl.appendChild(el('span', null, 'Today')); wrap.appendChild(tl); }
+    box.appendChild(wrap); host.appendChild(box);
+    var notes = [];
+    if (!showToday) notes.push('Today (' + fmt(now) + ') is outside this range.');
+    var unsched = items.filter(function (t) { return !scheduled(t); });
+    if (unsched.length) notes.push(unsched.length + ' task' + (unsched.length === 1 ? ' is' : 's are') + ' not shown because ' + (unsched.length === 1 ? 'it has' : 'they have') + ' no start or due date: ' + unsched.map(function (t) { return t.id; }).join(', ') + '.');
+    if (notes.length) host.appendChild(el('p', 'note', notes.join(' '))).style.marginTop = '10px';
+    // The label column is sticky, so the chart area starts after it: keep two weeks of history visible before today.
+    if (showToday) { var visible = box.clientWidth - wrap.querySelector('.glabel').offsetWidth; box.scrollLeft = Math.max(0, x(now) - Math.max(0, Math.min(14 * px, visible / 3))); }
   }
 
   /* ---------- owner review queue ---------- */

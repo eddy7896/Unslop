@@ -159,3 +159,28 @@ test('seed-plan never resets progress on a second run', () => {
   assert.equal(again.items.length, 3);
   assert.equal(again.items[2].order, 3);
 });
+
+const dated = '| ID | Task | Size | Acceptance | Start | Due | Status |\n|---|---|---|---|---|---|---|\n| P1-1 | A | S | E-1 | 2026-02-02 | 2026-02-06 | todo |\n| P1-2 | B | S | E-2 | - |  | todo |\n';
+
+test('seed-plan reads optional Start and Due dates', () => {
+  const plan = seed(parseTasks(dated));
+  assert.deepEqual(plan.items.map((t) => [t.id, t.start, t.due, t.doneOn]), [['P1-1', '2026-02-02', '2026-02-06', ''], ['P1-2', '', '', '']]);
+  assert.deepEqual(plan.milestones, []);
+  assert.equal(seed(parseTasks(table)).items[0].start, '', 'tables without date columns still work');
+});
+
+test('seed-plan rejects bad dates and a due date before the start', () => {
+  assert.throws(() => parseTasks(dated.replace('2026-02-06', '6 Feb')), /bad due date/);
+  assert.throws(() => parseTasks(dated.replace('2026-02-02', '2026-13-40')), /bad start date/);
+  assert.throws(() => parseTasks(dated.replace('2026-02-06', '2026-01-30')), /due before it starts/);
+});
+
+test('seed-plan fills empty dates but never moves a set one, and keeps milestones', () => {
+  const first = seed(parseTasks(dated.replace('2026-02-02', '-')));
+  first.items[0].due = '2026-03-01';
+  first.milestones = [{ id: 'M1', name: 'Gate 5', date: '2026-03-02', done: false }];
+  const again = seed(parseTasks(dated), first);
+  assert.equal(again.items[0].start, '2026-02-02', 'empty start filled');
+  assert.equal(again.items[0].due, '2026-03-01', 'set due kept');
+  assert.equal(again.milestones.length, 1);
+});

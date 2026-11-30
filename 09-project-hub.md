@@ -1,6 +1,6 @@
 # 09. The Project Hub: one place for progress, screens, architecture and decisions
 
-Purpose: the owner (who may not open the repository) reads **everything about the project in one page** and can **review and approve** work there. It is both a live progress report and living system documentation. A typical hub has these tabs: Progress, Owner review, UI assets, Screens, Demo, System flow, Git and glossary.
+Purpose: the owner (who may not open the repository) reads **everything about the project in one page** and can **review and approve** work there. It is both a live progress report and living system documentation. A typical hub has these tabs: Progress, Timeline, Gantt, Owner review, UI assets, Screens, Demo, System flow, Git and glossary.
 
 Build it at **Gate 3b** (right after the documents are reviewed) as a small empty shell with the plan loaded, then keep it current as part of finishing every task. A hub that is updated "when asked" is wrong within a week.
 
@@ -8,6 +8,8 @@ Build it at **Gate 3b** (right after the documents are reviewed) as a small empt
 | Tab | Shows | Source of truth | Updated when |
 |---|---|---|---|
 | **Progress** | big percent, phases, milestones, tasks with status and percent; link to the PR | the plan data (`plan` document, section 3 of `10`) | a task changes status, a PR is opened or merged |
+| **Timeline** | month by month: milestones, finished tasks (late ones flagged), upcoming and overdue due dates, today; counts of overdue tasks, the next milestone, the planned finish | task `start`, `due`, `doneOn` and the plan's `milestones` (`10`, section 2) | a task finishes, a date or milestone changes |
+| **Gantt** | one bar per scheduled task from start to due, filled by percent, grouped by phase; milestone markers, a today line, overdue outlines; week or month zoom | the same plan data | as for Timeline |
 | **Owner review** | every item awaiting the owner, with Approve / Request changes and a comment; the decisions log | review records (`reviews/*`) | the owner clicks; the agent reads and acts |
 | **Screens** | every screen of every app, as built, per language and direction, with its status (planned / built / open PR) and per-screen review | the screens data + captured images (`11`) | after each UI task |
 | **UI assets** | the design-system components exactly as rendered (only if the project has a UI library) | specimen data generated from the component library | the library changes |
@@ -40,7 +42,7 @@ A dashboard (a second page with charts) may read the same plan data; keep one so
 
 ## 4. Build steps (Gate 3b)
 1. Copy `hub-template/` (this folder) into the host or a `hub/` folder; fill `data/*.json` from the plan. The template is a single HTML page with a store adapter that reads JSON files or the artifact `db` (when present). JSON files need a web server (locally, `npx serve` or `python3 -m http.server`); opening the page as a `file://` address cannot load them.
-2. Seed the **plan data** from `implementation_plan.md` (script: parse the task tables into `plan.json`; keep the IDs identical).
+2. Seed the **plan data** from `implementation_plan.md` (script: parse the task tables into `plan.json`; keep the IDs identical). Add the gates and any agreed release dates to `milestones`, so the Timeline and Gantt tabs have something to show.
 3. Draw the **System flow** diagrams from `system_architecture.md` (Mermaid source in `flows.json`); built parts solid, planned parts dashed.
 4. Fill the **Git** tab from `git branch -a`, `gh pr list`, and the branch-policy config; record the date read.
 5. Add the **Glossary** from `glossary.md`.
@@ -49,7 +51,7 @@ A dashboard (a second page with charts) may read the same plan data; keep one so
 8. Report the link and who can see it.
 
 ## 5. The refresh routine (after every task, PR or state change)
-1. Plan data: set `status` and `pct` of the task (done = 100) with the PR number; keep umbrella percents derived.
+1. Plan data: set `status` and `pct` of the task (done = 100) with the PR number; keep umbrella percents derived. When a task is done, set `doneOn` to the merge date. When a gate passes or a release ships, set its milestone's `done` to true. If a planned date moved, update it and say why.
 2. Dashboard data (if any): rebuild the task rows from the plan data and write the dataset pointer.
 3. Git tab: re-read branches and PRs from git/`gh`; update the PR ledger, owner actions, and any rule changes.
 4. Screens: after a UI task, capture the new screens (`11`) and mark merged ones `built`.

@@ -1,6 +1,6 @@
 # unslop
 
-Generated from the project bootstrap kit, version 0.11. Do not edit this folder; change the kit and rebuild.
+Generated from the project bootstrap kit, version 0.12. Do not edit this folder; change the kit and rebuild.
 
 Takes a new project from idea to a documented, guarded and tested repository through six owner-approved gates, then runs every task in order: decompose, research, evals, code, verify, review, record. Work solo or with eight specialist agents, and choose how much control you keep and how much appears in chat. Hooks block work past the current gate, keep each agent to its own files and enforce the stage order. Merging and deploying stay with you.
 

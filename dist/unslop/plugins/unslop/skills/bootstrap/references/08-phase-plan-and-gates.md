@@ -19,7 +19,7 @@
 ## 3. Task IDs and sizes
 - ID = `P<phase>-<n>` with sub-tasks `P<phase>-<n><letter>`; never reused. An umbrella task has a percent that is derived from its children.
 - Size: S (<= 1 day), M (<= 3 days), L (<= 1 week). Anything larger is split.
-- Each task row: ID, task, size, acceptance (the E-IDs and the observable behaviour), dependencies, status (todo / doing / done / blocked), PR link.
+- Each task row: ID, task, size, acceptance (the E-IDs and the observable behaviour), dependencies, status (todo / doing / done / blocked), PR link. Optionally add **Start** and **Due** columns (`YYYY-MM-DD`) once the owner has agreed a schedule; they feed the hub's Timeline and Gantt tabs. Leave them empty rather than guess.
 
 ```markdown
 | ID | Task | Size | Acceptance | Depends on | Status |
@@ -67,7 +67,7 @@ The bootstrap spans several sessions, and an agent can lose its context in any o
 
 ```json
 {
-  "kitVersion": "0.11",
+  "kitVersion": "0.12",
   "phase": "1",
   "gate": "2",
   "gateStatus": "working | waiting-for-owner",

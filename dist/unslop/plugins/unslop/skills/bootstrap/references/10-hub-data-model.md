@@ -27,10 +27,16 @@ Everything the hub shows lives in a few small JSON documents. The page only rend
       "order": 41.1,
       "status": "todo | doing | done | blocked | waived",
       "pct": 0,
+      "start": "2026-11-02",
+      "due": "2026-11-06",
+      "doneOn": "",
       "pr": "#118",
       "adr": "ADR-0007",
       "owner": ""
     }
+  ],
+  "milestones": [
+    { "id": "G5", "name": "Gate 5: Workflow enforced", "date": "2026-11-27", "done": false }
   ]
 }
 ```
@@ -40,6 +46,8 @@ Rules:
 - `pct` is 0 to 100 and equals 100 only when the task is merged and its checks pass. `waived` tasks are excluded from every average.
 - The page computes: overall percent = average of `pct` over non-waived **leaf** tasks (or all tasks if you choose, but be consistent and say so on the page); per phase the same.
 - Phases that are only proposed (waiting for an ADR) are included with status `todo`/`doing` and the page notes "proposal".
+- Dates are `YYYY-MM-DD` or empty. `start` and `due` are the **planned** dates, copied from the plan tables; `doneOn` is the **actual** day the task was merged with its checks passing. Never invent a date: an unscheduled task keeps empty dates, and the Timeline and Gantt tabs list it as not scheduled. Moving a planned date is a plan change (`08`, section 7), so say why.
+- `milestones` holds gates, releases and other fixed dates: `id`, `name`, `date` (planned) and `done` (true only once reached, for a gate only after the owner passed it). A milestone whose date has passed while `done` is false is shown as missed.
 - Writes carry the document's `version`; on conflict, re-read and redo.
 
 ## 3. `reviews/<key>`
@@ -128,4 +136,4 @@ A dashboard reads one table (`tasks.json` rows: `phase, phase_name, id, task, st
 5. After writing, read back one value to confirm.
 
 ## 10. Seeding from the plan
-A seed script (`tools/hub/seed-plan.mjs`, copied from the kit's `scripts/`) reads the task tables in `implementation_plan.md` and `phaseN_plan.md` (columns: ID, Task, Size, Acceptance, Status) and writes `plan.json`. It must (a) keep IDs, (b) fail if two rows share an ID, (c) map statuses, (d) leave `pct` 0 for `todo`. Run it once at Gate 3b and again only to add new tasks, never to reset progress.
+A seed script (`tools/hub/seed-plan.mjs`, copied from the kit's `scripts/`) reads the task tables in `implementation_plan.md` and `phaseN_plan.md` (columns: ID, Task, Size, Acceptance, Status, and optionally Start and Due) and writes `plan.json`. It must (a) keep IDs, (b) fail if two rows share an ID, (c) map statuses, (d) leave `pct` 0 for `todo`, (e) reject a date that is not `YYYY-MM-DD` or a due date before the start. Run it once at Gate 3b and again only to add new tasks, never to reset progress. A second run fills an empty date from the plan but never moves a date already set, and keeps the milestones.
